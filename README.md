@@ -3,7 +3,12 @@
 Create and use environment:
 ```bash
 python -m venv venv
+```
+```bash
 venv/Scripts/activate
-
+```
 Run application using
-`streamlit run app.py`
+
+```bash
+streamlit run app.py
+```

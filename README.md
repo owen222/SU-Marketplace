@@ -7,8 +7,13 @@ python -m venv venv
 ```bash
 venv/Scripts/activate
 ```
-Run application using
 
+Install dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+Run application using
 ```bash
 streamlit run app.py
 ```

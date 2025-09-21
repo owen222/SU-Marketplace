@@ -1,0 +1,2 @@
+-- SQL schema for SU Marketplace
+-- TODO: add CREATE TABLE statements here

@@ -27,6 +27,10 @@ def init_auth_state():
     _ensure_auth_state()
     ck = _cookies()
 
+    cookie_data = ck.get_all()
+    if cookie_data is None:
+        st.stop()
+
     token = ck.get(COOKIE_KEY)
 
     if token:

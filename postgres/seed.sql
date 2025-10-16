@@ -1,2 +1,0 @@
--- Data (e.g. products) for SU Marketplace
--- TODO: add CREATE TABLE statements here

@@ -6,32 +6,19 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Package, ShoppingBag, CreditCard, Truck, BarChart3, FolderTree } from "lucide-react";
 import { useEffect } from "react";
 import { useAuth } from "@/auth/AuthContext";
+import { Navbar } from "@/components/Navbar";
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  
-  const { data: userRole } = useQuery({
-    queryKey: ["userRole", user!.id],
-    queryFn: async () => {
-      if (user!.id) return null;
-      const { data } = await supabase
-        .from("user")
-        .select("role")
-        .eq("id", user!.id)
-        .single();
-      return data?.role;
-    },
-    enabled: !!user!.id,
-  });
 
   useEffect(() => {
     if (!user) {
       navigate("/login");
-    } else if (userRole && userRole !== "admin") {
+    } else if (user.role !== "admin") {
       navigate("/");
     }
-  }, [user, userRole, navigate]);
+  }, [user, navigate]);
 
   const { data: stats } = useQuery({
     queryKey: ["admin-stats"],
@@ -52,16 +39,17 @@ const AdminDashboard = () => {
         totalShipments: shipments.count || 0,
       };
     },
-    enabled: userRole === "admin",
+    enabled: user.role === "admin",
   });
 
-  if (userRole !== "admin") {
+  if (user.role !== "admin") {
     return <div className="p-8">Loading...</div>;
   }
 
   return (
-    <div className="min-h-screen bg-background p-8">
-      <div className="container mx-auto max-w-6xl">
+    <div className="min-h-screen bg-background">
+      <Navbar showSearch={false}/>
+      <div className="p-8 container mx-auto max-w-7xl">
         <Button variant="ghost" onClick={() => navigate("/")} className="mb-8">
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to Home
@@ -143,18 +131,6 @@ const AdminDashboard = () => {
                 <div>
                   <CardTitle>Orders</CardTitle>
                   <p className="text-sm text-muted-foreground">View and manage orders</p>
-                </div>
-              </div>
-            </CardHeader>
-          </Card>
-
-          <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => navigate("/admin/payments")}>
-            <CardHeader>
-              <div className="flex items-center gap-4">
-                <CreditCard className="h-8 w-8" />
-                <div>
-                  <CardTitle>Payments & Shipments</CardTitle>
-                  <p className="text-sm text-muted-foreground">Manage payments and shipments</p>
                 </div>
               </div>
             </CardHeader>

@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Navbar } from "@/components/Navbar";
 
 const AdminCategories = () => {
   const navigate = useNavigate();
@@ -48,8 +49,9 @@ const AdminCategories = () => {
   });
 
   return (
-    <div className="min-h-screen bg-background p-8">
-      <div className="container mx-auto max-w-4xl">
+    <div className="min-h-screen bg-background">
+      <Navbar showSearch={false}/>
+      <div className="p-8 container mx-auto max-w-7xl">
         <Button variant="ghost" onClick={() => navigate("/admin")} className="mb-8">
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to Dashboard

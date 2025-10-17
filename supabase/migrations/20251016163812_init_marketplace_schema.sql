@@ -32,7 +32,7 @@ create trigger trg_user_lower_email
 before insert or update on public."user"
 for each row execute function public.enforce_lower_email();
 
--- (Nice to have) case-insensitive unique index on email
+-- Case-insensitive unique index on email
 create unique index if not exists user_email_unique_ci
   on public."user"(lower(email));
 
@@ -74,16 +74,17 @@ create index if not exists idx_address_is_default on public.address(user_id, is_
 -- PRODUCT
 -- =========================================================
 create table if not exists public.product (
-  id          bigserial primary key,
-  title       text not null,
-  description text,
-  price       numeric(12,2) not null check (price >= 0),
-  stock       int not null default 0 check (stock >= 0),
-  created_at  timestamptz not null default now()
+  id           bigserial primary key,
+  title        text not null,
+  description  text,
+  price        numeric(12,2) not null check (price >= 0),
+  stock        int not null default 0 check (stock >= 0),
+  image_url    text,
+  created_at   timestamptz not null default now()
 );
 
 -- =========================================================
--- CATEGORY (self-referencing; parent→children)
+-- CATEGORY (self-referencing; parent->children)
 -- =========================================================
 create table if not exists public.category (
   id         bigserial primary key,
@@ -94,7 +95,7 @@ create table if not exists public.category (
 create index if not exists idx_category_parent_id on public.category(parent_id);
 
 -- =========================================================
--- PRODUCT_CATEGORY (N:M product↔category)
+-- PRODUCT_CATEGORY (N:M product<->category)
 -- =========================================================
 create table if not exists public.product_category (
   product_id  bigint not null references public.product(id) on update cascade on delete cascade,
@@ -191,7 +192,7 @@ create table if not exists public.shipment (
 
 create index if not exists idx_shipment_status on public.shipment(status);
 
--- Auto-update updated_at timestamp
+-- Auto-update updated_at
 create or replace function public.touch_updated_at()
 returns trigger language plpgsql as $$
 begin
@@ -204,3 +205,25 @@ drop trigger if exists trg_shipment_touch on public.shipment;
 create trigger trg_shipment_touch
 before update on public.shipment
 for each row execute function public.touch_updated_at();
+
+-- =========================================================
+-- Row Level Security (RLS)
+--  • ENABLE on all tables EXCEPT: product, product_category, category
+--    (those three remain without RLS so they are freely readable)
+-- =========================================================
+
+-- Enable RLS on user-scoped/operational tables
+alter table public."user"      enable row level security;
+alter table public.profile     enable row level security;
+alter table public.address     enable row level security;
+alter table public.cart        enable row level security;
+alter table public.cart_item   enable row level security;
+alter table public."order"     enable row level security;
+alter table public.order_item  enable row level security;
+alter table public.payment     enable row level security;
+alter table public.shipment    enable row level security;
+
+-- Keep RLS disabled on public catalog tables
+alter table public.product           disable row level security;
+alter table public.product_category  disable row level security;
+alter table public.category          disable row level security;

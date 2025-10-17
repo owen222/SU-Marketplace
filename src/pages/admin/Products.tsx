@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useAuth } from "@/auth/AuthContext";
+import { Navbar } from "@/components/Navbar";
 
 const AdminProducts = () => {
   const navigate = useNavigate();
@@ -31,39 +32,25 @@ const AdminProducts = () => {
   });
 
   const { user } = useAuth();
-  
-  const { data: userRole } = useQuery({
-    queryKey: ["userRole", user!.id],
-    queryFn: async () => {
-      if (user!.id) return null;
-      const { data } = await supabase
-        .from("user")
-        .select("role")
-        .eq("id", user!.id)
-        .single();
-      return data?.role;
-    },
-    enabled: user!.id,
-  });
 
   useEffect(() => {
     if (!user) {
       navigate("/login");
-    } else if (userRole && userRole !== "admin") {
+    } else if (user.role !== "admin") {
       navigate("/");
     }
-  }, [user, userRole, navigate]);
+  }, [user, navigate]);
 
   const { data: products } = useQuery({
     queryKey: ["admin-products"],
     queryFn: async () => {
       const { data } = await supabase
         .from("product")
-        .select("*, categories(name)")
+        .select("*, category(name)")
         .order("created_at", { ascending: false });
       return data || [];
     },
-    enabled: userRole === "admin",
+    enabled: user.role === "admin",
   });
 
   const { data: categories } = useQuery({
@@ -126,13 +113,14 @@ const AdminProducts = () => {
     setProductData({ name: "", description: "", price: "", stock_quantity: "", category_id: "", image_url: "" });
   };
 
-  if (userRole !== "admin") {
+  if (user.role !== "admin") {
     return <div className="p-8">Loading...</div>;
   }
 
   return (
-    <div className="min-h-screen bg-background p-8">
-      <div className="container mx-auto max-w-6xl">
+    <div className="min-h-screen bg-background">
+      <Navbar showSearch={false}/>
+      <div className="p-8 container mx-auto max-w-7xl">
         <Button variant="ghost" onClick={() => navigate("/admin")} className="mb-8">
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to Dashboard
@@ -140,7 +128,7 @@ const AdminProducts = () => {
 
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold">Products Management</h1>
-          <Dialog open={showDialog} onOpenChange={handleClose}>
+          <Dialog open={showDialog} onOpenChange={setShowDialog}>
             <DialogTrigger asChild>
               <Button>
                 <Plus className="mr-2 h-4 w-4" />

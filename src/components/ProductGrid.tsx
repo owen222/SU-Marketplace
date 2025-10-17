@@ -16,7 +16,7 @@ export const ProductGrid = ({ searchQuery = "", categoryId }: ProductGridProps) 
   const { data: products, isLoading } = useQuery({
     queryKey: ["products", searchQuery, categoryId],
     queryFn: async () => {
-      let query = supabase.from("products").select("*, categories(name)");
+      let query = supabase.from("product").select("*, category(name)");
 
       if (searchQuery) {
         query = query.or(`name.ilike.%${searchQuery}%,description.ilike.%${searchQuery}%`);

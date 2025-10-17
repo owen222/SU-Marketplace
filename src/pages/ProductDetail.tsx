@@ -5,11 +5,14 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, ShoppingCart } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/auth/AuthContext";
+import { Navbar } from "@/components/Navbar";
 
 const ProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const { data: product, isLoading } = useQuery({
     queryKey: ["product", id],
@@ -24,16 +27,8 @@ const ProductDetail = () => {
     },
   });
 
-  const { data: session } = useQuery({
-    queryKey: ["session"],
-    queryFn: async () => {
-      const { data } = await supabase.auth.getSession();
-      return data.session;
-    },
-  });
-
   const handleAddToCart = async () => {
-    if (!session) {
+    if (!user) {
       toast({ title: "Please sign in to add items to cart", variant: "destructive" });
       navigate("/login");
       return;
@@ -42,9 +37,8 @@ const ProductDetail = () => {
     const { data: cart } = await supabase
       .from("cart")
       .select("id")
-      .eq("user_id", session.user.id)
+      .eq("user_id", user.id)
       .single();
-
     if (!cart) return;
 
     const { data: existing } = await supabase
@@ -91,8 +85,9 @@ const ProductDetail = () => {
   if (!product) return <div>Product not found</div>;
 
   return (
-    <div className="min-h-screen bg-background p-8">
-      <div className="container mx-auto max-w-6xl">
+    <div className="min-h-screen bg-background">
+      <Navbar showSearch={false}/>
+      <div className="p-8 container mx-auto max-w-6xl">
         <Button variant="ghost" onClick={() => navigate("/")} className="mb-8">
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to Products
@@ -127,15 +122,17 @@ const ProductDetail = () => {
               <p className="text-muted-foreground">{product.description}</p>
             </div>
 
-            <Button
-              size="lg"
-              className="w-full"
-              onClick={handleAddToCart}
-              disabled={product.stock_quantity === 0}
-            >
-              <ShoppingCart className="mr-2 h-5 w-5" />
-              Add to Cart
-            </Button>
+            {user?.role !== "admin" && (
+              <Button
+                size="lg"
+                className="w-full"
+                onClick={handleAddToCart}
+                disabled={product.stock_quantity === 0}
+              >
+                <ShoppingCart className="mr-2 h-5 w-5" />
+                Add to Cart
+              </Button>
+            )}
           </div>
         </div>
       </div>

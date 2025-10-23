@@ -21,7 +21,7 @@ type ProductRow = {
 // As requested: A manual type for the joined cart item
 type CartItemWithProduct = {
   id: number;
-  cart_id: number;
+  cart_id: number; // This will be the ID from cart_v2
   product_id: number;
   qty: number;
   unit_price: number;
@@ -40,55 +40,54 @@ const Cart = () => {
 
   // Use the new manual type here
   const { data: cartItems, isLoading } = useQuery<CartItemWithProduct[]>({
-    queryKey: ["cart", user!.id],
+    queryKey: ["cart_v2", user!.id], // CHANGED
     queryFn: async () => {
       const { data: cart } = await supabase
-  .from("cart")
-  .select("id")
-  .eq("user_id", user!.id)
-  .limit(1) // Get only the first one
-  .maybeSingle(); // Returns one record or null
+        .from("cart_v2") // CHANGED
+        .select("id")
+        .eq("user_id", user!.id)
+        .limit(1)
+        .maybeSingle();
 
       if (!cart) return [];
 
       const { data, error } = await supabase
-        .from("cart_item")
+        .from("cart_item_v2") // CHANGED
         .select("*, product(*)") // This join is correct
         .eq("cart_id", cart.id);
 
       if (error) throw error;
 
-      // Cast to our specific type
       return (data || []) as CartItemWithProduct[];
     },
     enabled: !!user,
   });
 
   const updateQuantity = useMutation({
-    // FIX: Use 'qty' instead of 'quantity' and id as number
     mutationFn: async ({ id, qty }: { id: number; qty: number }) => {
       if (qty <= 0) {
-        await supabase.from("cart_item").delete().eq("id", id);
+        await supabase.from("cart_item_v2").delete().eq("id", id); // CHANGED
       } else {
-        await supabase.from("cart_item").update({ qty }).eq("id", id);
+        await supabase.from("cart_item_v2").update({ qty }).eq("id", id); // CHANGED
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["cart"] });
+      // CHANGED: Match the new queryKey
+      queryClient.invalidateQueries({ queryKey: ["cart_v2", user?.id] });
     },
   });
 
   const removeItem = useMutation({
-    mutationFn: async (id: number) => { // Type id as number
-      await supabase.from("cart_item").delete().eq("id", id);
+    mutationFn: async (id: number) => {
+      await supabase.from("cart_item_v2").delete().eq("id", id); // CHANGED
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["cart"] });
+      // CHANGED: Match the new queryKey
+      queryClient.invalidateQueries({ queryKey: ["cart_v2", user?.id] });
       toast({ title: "Item removed from cart" });
     },
   });
 
-  // FIX: Use item.product (singular) and item.qty
   const total =
     cartItems?.reduce(
       (sum, item) => sum + (item.product.price || 0) * (item.qty || 0),
@@ -118,7 +117,6 @@ const Cart = () => {
               <Card key={item.id} className="p-6">
                 <div className="flex gap-4">
                   <div className="w-24 h-24 bg-muted rounded flex-shrink-0">
-                    {/* FIX: Use item.product (singular) and 'title' */}
                     {item.product.image_url && (
                       <img
                         src={item.product.image_url}
@@ -128,7 +126,6 @@ const Cart = () => {
                     )}
                   </div>
                   <div className="flex-1">
-                    {/* FIX: Use item.product (singular) and 'title' */}
                     <h3 className="font-semibold">{item.product.title}</h3>
                     <p className="text-muted-foreground">
                       ${item.product.price.toFixed(2)}
@@ -138,19 +135,16 @@ const Cart = () => {
                     <Button
                       variant="outline"
                       size="icon"
-                      // FIX: Use 'qty' and item.qty
                       onClick={() =>
                         updateQuantity.mutate({ id: item.id, qty: item.qty - 1 })
                       }
                     >
                       <Minus className="h-4 w-4" />
                     </Button>
-                    {/* FIX: Use item.qty */}
                     <span className="w-12 text-center">{item.qty}</span>
                     <Button
                       variant="outline"
                       size="icon"
-                      // FIX: Use 'qty' and item.qty
                       onClick={() =>
                         updateQuantity.mutate({ id: item.id, qty: item.qty + 1 })
                       }

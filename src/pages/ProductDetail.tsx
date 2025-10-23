@@ -26,7 +26,6 @@ const ProductDetail = () => {
   const queryClient = useQueryClient();
 
   const { data: product, isLoading } = useQuery<ProductRow | null>({
-    // ... (queryKey and queryFn are correct, no changes here) ...
     queryKey: ["product", productId],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -40,13 +39,8 @@ const ProductDetail = () => {
     enabled: !!productId && !isNaN(productId),
   });
 
-  // --- UPDATED useMutation ---
   const addToCartMutation = useMutation({
     mutationFn: async () => {
-      // --- ADD THIS LINE FOR DEBUGGING ---
-      const { data: { session } } = await supabase.auth.getSession();
-      console.log("Current Supabase session:", session);
-      // -------------------------------------
       if (!user) {
         toast({
           title: "Please sign in to add items to cart",
@@ -65,43 +59,40 @@ const ProductDetail = () => {
 
       // 1) Try to find cart
       const { data: existingCart, error: cartErr } = await supabase
-        .from("cart")
+        .from("cart_v2") // CHANGED
         .select("id")
         .eq("user_id", user.id)
-        .maybeSingle(); // Use maybeSingle to get one or null
+        .maybeSingle();
 
       if (cartErr) {
         throw new Error(`Error finding cart: ${cartErr.message}`);
       }
 
       if (existingCart) {
-        // Cart exists, use its ID
         cartId = existingCart.id;
       } else {
         // 2) Cart does NOT exist, create one
         const { data: newCart, error: createCartErr } = await supabase
-          .from("cart")
-          .insert({ user_id: user.id }) // Create cart for the user
-          .select("id") // Ask for the new ID back
-          .single(); // We know this will be a single row
+          .from("cart_v2") // CHANGED
+          .insert({ user_id: user.id })
+          .select("id")
+          .single();
 
         if (createCartErr || !newCart) {
           throw new Error(
-            `Could not create a new cart: ${createCartErr?.message || "Unknown error"}`
+            `Could not create a new cart: ${createCartErr?.message || "Unknown error"
+            }`
           );
         }
-        // Use the new cart's ID
         cartId = newCart.id;
       }
       // --- END: "Get or Create Cart" Logic ---
 
-      // Now we are GUARANTEED to have a valid cartId
-
       // 3) Find existing cart item
       const { data: existingItem } = await supabase
-        .from("cart_item")
+        .from("cart_item_v2") // CHANGED
         .select("id, qty")
-        .eq("cart_id", cartId) // Use the guaranteed cartId
+        .eq("cart_id", cartId)
         .eq("product_id", productId)
         .maybeSingle();
 
@@ -109,14 +100,14 @@ const ProductDetail = () => {
       if (existingItem) {
         // Update
         const { error } = await supabase
-          .from("cart_item")
+          .from("cart_item_v2") // CHANGED
           .update({ qty: (existingItem.qty ?? 0) + 1 })
           .eq("id", existingItem.id);
         if (error) throw error;
       } else {
         // Insert
-        const { error } = await supabase.from("cart_item").insert({
-          cart_id: cartId, // Use the guaranteed cartId
+        const { error } = await supabase.from("cart_item_v2").insert({ // CHANGED
+          cart_id: cartId,
           product_id: productId,
           qty: 1,
           unit_price: product.price,
@@ -126,20 +117,19 @@ const ProductDetail = () => {
     },
     onSuccess: () => {
       toast({ title: "Added to cart!" });
-      queryClient.invalidateQueries({ queryKey: ["cart", user?.id] });
+      // CHANGED: Match the new queryKey
+      queryClient.invalidateQueries({ queryKey: ["cart_v2", user?.id] });
     },
     onError: (error: Error) => {
       toast({
         title: "Error adding to cart",
-        description: error.message, // This will now show "Could not create a new cart" if that fails
+        description: error.message,
         variant: "destructive",
       });
     },
   });
-  // --- END of useMutation ---
 
   if (isLoading) {
-    // ... (no change to loading skeleton) ...
     return (
       <div className="min-h-screen bg-background p-8">
         <div className="container mx-auto max-w-6xl">
@@ -162,7 +152,6 @@ const ProductDetail = () => {
   const available = product.stock;
 
   return (
-    // ... (no change to the JSX return) ...
     <div className="min-h-screen bg-background">
       <Navbar showSearch={false} />
       <div className="p-8 container mx-auto max-w-6xl">
@@ -195,8 +184,8 @@ const ProductDetail = () => {
                 {available > 10
                   ? "In stock"
                   : available > 0
-                  ? `Stock: ${available}`
-                  : "Out of stock"}
+                    ? `Stock: ${available}`
+                    : "Out of stock"}
               </p>
             </div>
 

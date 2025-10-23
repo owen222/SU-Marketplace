@@ -148,6 +148,71 @@ export type Database = {
           },
         ]
       }
+      cart_item_v2: {
+        Row: {
+          cart_id: number
+          id: number
+          product_id: number
+          qty: number
+          unit_price: number
+        }
+        Insert: {
+          cart_id: number
+          id?: number
+          product_id: number
+          qty: number
+          unit_price: number
+        }
+        Update: {
+          cart_id?: number
+          id?: number
+          product_id?: number
+          qty?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cart_item_v2_cart_id_fkey"
+            columns: ["cart_id"]
+            isOneToOne: false
+            referencedRelation: "cart_v2"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cart_item_v2_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "product"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cart_v2: {
+        Row: {
+          created_at: string
+          id: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cart_v2_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       category: {
         Row: {
           id: number
@@ -385,6 +450,30 @@ export type Database = {
           },
         ]
       }
+      profiles: {
+        Row: {
+          email: string | null
+          full_name: string | null
+          id: string
+          role: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          email?: string | null
+          full_name?: string | null
+          id: string
+          role?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          role?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       shipment: {
         Row: {
           carrier: string | null
@@ -433,10 +522,10 @@ export type Database = {
         }
         Insert: {
           created_at?: string
-          email: string
+          email?: string
           id?: number
-          password_hash: string
-          role: string
+          password_hash?: string
+          role?: string
         }
         Update: {
           created_at?: string
@@ -452,6 +541,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      current_user_owns_cart:
+        | {
+            Args: { p_cart_id: number }
+            Returns: {
+              error: true
+            } & "Could not choose the best candidate function between: public.current_user_owns_cart(p_cart_id => int8), public.current_user_owns_cart(p_cart_id => int4). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+          }
+        | {
+            Args: { p_cart_id: number }
+            Returns: {
+              error: true
+            } & "Could not choose the best candidate function between: public.current_user_owns_cart(p_cart_id => int8), public.current_user_owns_cart(p_cart_id => int4). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+          }
       did_you_mean: {
         Args: { max_suggestions?: number; q: string; threshold?: number }
         Returns: {
@@ -467,21 +569,28 @@ export type Database = {
       show_trgm: { Args: { "": string }; Returns: string[] }
       sign_up_user:
         | {
-            Args: { p_email: string; p_password: string; p_role?: string }
-            Returns: {
-              created_at: string
-              email: string
-              id: number
-              role: string
-            }[]
-          }
-        | {
             Args: {
               p_email: string
               p_full_name: string
               p_password: string
               p_role?: string
             }
+            Returns: {
+              created_at: string
+              email: string
+              id: number
+              password_hash: string
+              role: string
+            }[]
+            SetofOptions: {
+              from: "*"
+              to: "user"
+              isOneToOne: false
+              isSetofReturn: true
+            }
+          }
+        | {
+            Args: { p_email: string; p_password: string; p_role?: string }
             Returns: {
               created_at: string
               email: string
@@ -496,8 +605,15 @@ export type Database = {
           created_at: string
           email: string
           id: number
+          password_hash: string
           role: string
         }[]
+        SetofOptions: {
+          from: "*"
+          to: "user"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
     }
     Enums: {

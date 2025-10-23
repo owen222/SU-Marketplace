@@ -22,6 +22,10 @@ export const ProductGrid = ({ searchQuery = "", categoryId }: ProductGridProps) 
         query = query.or(`name.ilike.%${searchQuery}%,description.ilike.%${searchQuery}%`);
       }
 
+      if (categoryId) {
+        query = query.eq("category_id", categoryId);
+      }
+
       const { data, error } = await query.order("created_at", { ascending: false });
       if (error) throw error;
       return data;
@@ -61,25 +65,25 @@ export const ProductGrid = ({ searchQuery = "", categoryId }: ProductGridProps) 
           <CardHeader onClick={() => navigate(`/product/${product.id}`)}>
             <div className="aspect-square bg-muted rounded-md mb-4 flex items-center justify-center">
               {product.image_url ? (
-                <img src={product.image_url} alt={product.title} className="object-cover w-full h-full rounded-md" />
+                <img src={product.image_url} alt={product.name} className="object-cover w-full h-full rounded-md" />
               ) : (
                 <span className="text-muted-foreground">No image</span>
               )}
             </div>
-            <CardTitle className="line-clamp-1">{product.title}</CardTitle>
+            <CardTitle className="line-clamp-1">{product.name}</CardTitle>
             <CardDescription className="line-clamp-2">{product.description}</CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">${product.price}</p>
             <p className="text-sm text-muted-foreground">
-              {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
+              {product.stock_quantity > 0 ? `${product.stock_quantity} in stock` : "Out of stock"}
             </p>
           </CardContent>
           <CardFooter>
             <Button 
               className="w-full" 
               onClick={() => navigate(`/product/${product.id}`)}
-              disabled={product.stock === 0}
+              disabled={product.stock_quantity === 0}
             >
               View Details
             </Button>

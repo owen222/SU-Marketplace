@@ -295,7 +295,6 @@ export type Database = {
           created_at: string
           description: string | null
           id: number
-          image_url: string | null
           price: number
           stock: number
           title: string
@@ -304,7 +303,6 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: number
-          image_url?: string | null
           price: number
           stock?: number
           title: string
@@ -313,7 +311,6 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: number
-          image_url?: string | null
           price?: number
           stock?: number
           title?: string
@@ -379,7 +376,7 @@ export type Database = {
           {
             foreignKeyName: "profile_user_id_fkey"
             columns: ["user_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "user"
             referencedColumns: ["id"]
           },
@@ -452,44 +449,25 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      did_you_mean: {
-        Args: { max_suggestions?: number; q: string; threshold?: number }
-        Returns: {
-          sim: number
-          suggestion: string
-        }[]
-      }
-      show_limit: { Args: never; Returns: number }
-      show_trgm: { Args: { "": string }; Returns: string[] }
-      sign_up_user:
-        | {
-            Args: { p_email: string; p_password: string; p_role?: string }
-            Returns: {
-              created_at: string
-              email: string
-              id: number
-              role: string
-            }[]
-          }
-        | {
-            Args: {
+      sign_up_user: {
+        Args:
+          | {
               p_email: string
               p_full_name: string
               p_password: string
               p_role?: string
             }
-            Returns: {
-              created_at: string
-              email: string
-              id: number
-              role: string
-            }[]
-          }
-      unaccent: { Args: { "": string }; Returns: string }
+          | { p_email: string; p_password: string; p_role?: string }
+        Returns: {
+          created_at: string
+          email: string
+          id: number
+          role: string
+        }[]
+      }
       verify_user: {
         Args: { p_email: string; p_password: string }
         Returns: {
-          created_at: string
           email: string
           id: number
           role: string

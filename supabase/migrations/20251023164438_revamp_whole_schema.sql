@@ -13,6 +13,7 @@ DROP TABLE IF EXISTS
   public.address,
   public.product_category,
   public.category,
+  public.product,
   public.profile,
   public."user"
 CASCADE;

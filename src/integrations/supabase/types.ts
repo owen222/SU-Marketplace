@@ -49,7 +49,7 @@ export type Database = {
           line2: string | null
           postal_code: string
           state: string | null
-          user_id: number
+          user_id: string
         }
         Insert: {
           city: string
@@ -60,7 +60,7 @@ export type Database = {
           line2?: string | null
           postal_code: string
           state?: string | null
-          user_id: number
+          user_id: string
         }
         Update: {
           city?: string
@@ -71,7 +71,7 @@ export type Database = {
           line2?: string | null
           postal_code?: string
           state?: string | null
-          user_id?: number
+          user_id?: string
         }
         Relationships: [
           {
@@ -87,17 +87,17 @@ export type Database = {
         Row: {
           created_at: string
           id: number
-          user_id: number
+          user_id: string
         }
         Insert: {
           created_at?: string
           id?: number
-          user_id: number
+          user_id: string
         }
         Update: {
           created_at?: string
           id?: number
-          user_id?: number
+          user_id?: string
         }
         Relationships: [
           {
@@ -148,71 +148,6 @@ export type Database = {
           },
         ]
       }
-      cart_item_v2: {
-        Row: {
-          cart_id: number
-          id: number
-          product_id: number
-          qty: number
-          unit_price: number
-        }
-        Insert: {
-          cart_id: number
-          id?: number
-          product_id: number
-          qty: number
-          unit_price: number
-        }
-        Update: {
-          cart_id?: number
-          id?: number
-          product_id?: number
-          qty?: number
-          unit_price?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "cart_item_v2_cart_id_fkey"
-            columns: ["cart_id"]
-            isOneToOne: false
-            referencedRelation: "cart_v2"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "cart_item_v2_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "product"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      cart_v2: {
-        Row: {
-          created_at: string
-          id: number
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: number
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: number
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "cart_v2_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       category: {
         Row: {
           id: number
@@ -246,7 +181,7 @@ export type Database = {
           placed_at: string
           status: string
           total_amount: number
-          user_id: number
+          user_id: string
         }
         Insert: {
           address_id: number
@@ -254,7 +189,7 @@ export type Database = {
           placed_at?: string
           status?: string
           total_amount: number
-          user_id: number
+          user_id: string
         }
         Update: {
           address_id?: number
@@ -262,7 +197,7 @@ export type Database = {
           placed_at?: string
           status?: string
           total_amount?: number
-          user_id?: number
+          user_id?: string
         }
         Relationships: [
           {
@@ -421,7 +356,7 @@ export type Database = {
           full_name: string
           id: number
           university: string | null
-          user_id: number
+          user_id: string
           year: number | null
         }
         Insert: {
@@ -429,7 +364,7 @@ export type Database = {
           full_name: string
           id?: number
           university?: string | null
-          user_id: number
+          user_id: string
           year?: number | null
         }
         Update: {
@@ -437,7 +372,7 @@ export type Database = {
           full_name?: string
           id?: number
           university?: string | null
-          user_id?: number
+          user_id?: string
           year?: number | null
         }
         Relationships: [
@@ -449,30 +384,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      profiles: {
-        Row: {
-          email: string | null
-          full_name: string | null
-          id: string
-          role: string | null
-          updated_at: string | null
-        }
-        Insert: {
-          email?: string | null
-          full_name?: string | null
-          id: string
-          role?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          email?: string | null
-          full_name?: string | null
-          id?: string
-          role?: string | null
-          updated_at?: string | null
-        }
-        Relationships: []
       }
       shipment: {
         Row: {
@@ -515,23 +426,17 @@ export type Database = {
       user: {
         Row: {
           created_at: string
-          email: string
-          id: number
-          password_hash: string
+          id: string
           role: string
         }
         Insert: {
           created_at?: string
-          email?: string
-          id?: number
-          password_hash?: string
-          role?: string
+          id: string
+          role: string
         }
         Update: {
           created_at?: string
-          email?: string
-          id?: number
-          password_hash?: string
+          id?: string
           role?: string
         }
         Relationships: []
@@ -567,54 +472,16 @@ export type Database = {
       is_users_cart_item: { Args: { item_id: number }; Returns: boolean }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
-      sign_up_user:
-        | {
-            Args: {
-              p_email: string
-              p_full_name: string
-              p_password: string
-              p_role?: string
-            }
-            Returns: {
-              created_at: string
-              email: string
-              id: number
-              password_hash: string
-              role: string
-            }[]
-            SetofOptions: {
-              from: "*"
-              to: "user"
-              isOneToOne: false
-              isSetofReturn: true
-            }
-          }
-        | {
-            Args: { p_email: string; p_password: string; p_role?: string }
-            Returns: {
-              created_at: string
-              email: string
-              id: number
-              role: string
-            }[]
-          }
-      unaccent: { Args: { "": string }; Returns: string }
-      verify_user: {
-        Args: { p_email: string; p_password: string }
+      sign_up_user: {
+        Args: { p_email: string; p_password: string; p_role?: string }
         Returns: {
           created_at: string
           email: string
           id: number
-          password_hash: string
           role: string
         }[]
-        SetofOptions: {
-          from: "*"
-          to: "user"
-          isOneToOne: false
-          isSetofReturn: true
-        }
       }
+      unaccent: { Args: { "": string }; Returns: string }
     }
     Enums: {
       user_role: "buyer" | "admin"

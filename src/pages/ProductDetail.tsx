@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, ShoppingCart } from "lucide-react";
@@ -14,7 +14,7 @@ type ProductRow = {
   description: string | null;
   price: number;
   stock: number;
-  image_url?: string | null; // optional to avoid strict type error if types are stale
+  image_url?: string | null;
 };
 
 const ProductDetail = () => {
@@ -23,78 +23,123 @@ const ProductDetail = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useAuth();
+  const queryClient = useQueryClient();
 
   const { data: product, isLoading } = useQuery<ProductRow | null>({
+    // ... (queryKey and queryFn are correct, no changes here) ...
     queryKey: ["product", productId],
     queryFn: async () => {
-      // Use * until your generated TS types include all columns (esp. image_url)
       const { data, error } = await supabase
         .from("product")
         .select("*")
         .eq("id", productId)
         .single();
-
       if (error) throw error;
-      // Narrow to our shape
-      const row = data as any;
-      return {
-        id: row.id,
-        title: row.title,
-        description: row.description ?? null,
-        price: Number(row.price),
-        stock: Number(row.stock),
-        image_url: row.image_url ?? null,
-      } as ProductRow;
+      return data;
     },
-    enabled: Number.isFinite(productId),
+    enabled: !!productId && !isNaN(productId),
   });
 
-  const handleAddToCart = async () => {
-    if (!user) {
-      toast({ title: "Please sign in to add items to cart", variant: "destructive" });
-      navigate("/login");
-      return;
-    }
+  // --- UPDATED useMutation ---
+  const addToCartMutation = useMutation({
+    mutationFn: async () => {
+      // --- ADD THIS LINE FOR DEBUGGING ---
+      const { data: { session } } = await supabase.auth.getSession();
+      console.log("Current Supabase session:", session);
+      // -------------------------------------
+      if (!user) {
+        toast({
+          title: "Please sign in to add items to cart",
+          variant: "destructive",
+        });
+        navigate("/login");
+        throw new Error("User not logged in");
+      }
 
-    // 1) find cart
-    const { data: cart, error: cartErr } = await supabase
-      .from("cart")
-      .select("id")
-      .eq("user_id", user.id)
-      .single();
+      if (!product) {
+        throw new Error("Product data not available");
+      }
 
-    if (cartErr || !cart) {
-      toast({ title: "Could not find your cart", variant: "destructive" });
-      return;
-    }
+      // --- START: "Get or Create Cart" Logic ---
+      let cartId: number;
 
-    // 2) existing line?
-    const { data: existing } = await supabase
-      .from("cart_item")
-      .select("id, qty, unit_price")
-      .eq("cart_id", cart.id)
-      .eq("product_id", productId)
-      .maybeSingle();
+      // 1) Try to find cart
+      const { data: existingCart, error: cartErr } = await supabase
+        .from("cart")
+        .select("id")
+        .eq("user_id", user.id)
+        .maybeSingle(); // Use maybeSingle to get one or null
 
-    // 3) upsert using correct column names (qty, unit_price)
-    if (existing) {
-      await supabase
+      if (cartErr) {
+        throw new Error(`Error finding cart: ${cartErr.message}`);
+      }
+
+      if (existingCart) {
+        // Cart exists, use its ID
+        cartId = existingCart.id;
+      } else {
+        // 2) Cart does NOT exist, create one
+        const { data: newCart, error: createCartErr } = await supabase
+          .from("cart")
+          .insert({ user_id: user.id }) // Create cart for the user
+          .select("id") // Ask for the new ID back
+          .single(); // We know this will be a single row
+
+        if (createCartErr || !newCart) {
+          throw new Error(
+            `Could not create a new cart: ${createCartErr?.message || "Unknown error"}`
+          );
+        }
+        // Use the new cart's ID
+        cartId = newCart.id;
+      }
+      // --- END: "Get or Create Cart" Logic ---
+
+      // Now we are GUARANTEED to have a valid cartId
+
+      // 3) Find existing cart item
+      const { data: existingItem } = await supabase
         .from("cart_item")
-        .update({ qty: (existing.qty ?? 0) + 1 })
-        .eq("id", existing.id);
-    } else {
-      await supabase.from("cart_item").insert({
-        cart_id: cart.id,
-        product_id: productId,
-        qty: 1,
-        unit_price: product?.price ?? 0,
-      });
-    }
+        .select("id, qty")
+        .eq("cart_id", cartId) // Use the guaranteed cartId
+        .eq("product_id", productId)
+        .maybeSingle();
 
-    toast({ title: "Added to cart!" });
-  };
+      // 4) Upsert (Update or Insert) cart item
+      if (existingItem) {
+        // Update
+        const { error } = await supabase
+          .from("cart_item")
+          .update({ qty: (existingItem.qty ?? 0) + 1 })
+          .eq("id", existingItem.id);
+        if (error) throw error;
+      } else {
+        // Insert
+        const { error } = await supabase.from("cart_item").insert({
+          cart_id: cartId, // Use the guaranteed cartId
+          product_id: productId,
+          qty: 1,
+          unit_price: product.price,
+        });
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      toast({ title: "Added to cart!" });
+      queryClient.invalidateQueries({ queryKey: ["cart", user?.id] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error adding to cart",
+        description: error.message, // This will now show "Could not create a new cart" if that fails
+        variant: "destructive",
+      });
+    },
+  });
+  // --- END of useMutation ---
 
   if (isLoading) {
+    // ... (no change to loading skeleton) ...
     return (
       <div className="min-h-screen bg-background p-8">
         <div className="container mx-auto max-w-6xl">
@@ -114,9 +159,10 @@ const ProductDetail = () => {
 
   if (!product) return <div className="p-8">Product not found</div>;
 
-  const available = product.stock; // correct field
+  const available = product.stock;
 
   return (
+    // ... (no change to the JSX return) ...
     <div className="min-h-screen bg-background">
       <Navbar showSearch={false} />
       <div className="p-8 container mx-auto max-w-6xl">
@@ -159,9 +205,14 @@ const ProductDetail = () => {
               <p className="text-muted-foreground">{product.description}</p>
             </div>
 
-            <Button size="lg" className="w-full" onClick={handleAddToCart} disabled={available === 0}>
+            <Button
+              size="lg"
+              className="w-full"
+              onClick={() => addToCartMutation.mutate()}
+              disabled={available === 0 || addToCartMutation.isPending}
+            >
               <ShoppingCart className="mr-2 h-5 w-5" />
-              Add to Cart
+              {addToCartMutation.isPending ? "Adding..." : "Add to Cart"}
             </Button>
           </div>
         </div>

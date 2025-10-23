@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, ShoppingCart } from "lucide-react";
@@ -13,7 +13,6 @@ const ProductDetail = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useAuth();
-  const queryClient = useQueryClient();
 
   const { data: product, isLoading } = useQuery({
     queryKey: ["product", id],
@@ -35,36 +34,13 @@ const ProductDetail = () => {
       return;
     }
 
-    // FIX 1: Add this check.
-    // Ensure product data is loaded before trying to access product.price
-    if (!product) {
-      toast({ title: "Product data not loaded", variant: "destructive" });
-      return;
-    }
-
-    // FIX 2: Use .maybeSingle() to prevent the 406 error
-    let { data: cart } = await supabase
+    const { data: cart } = await supabase
       .from("cart")
       .select("id")
       .eq("user_id", user.id)
-      .maybeSingle();
+      .single();
+    if (!cart) return;
 
-    // FIX 3: If no cart exists, create one
-    if (!cart) {
-      const { data: newCart, error: newCartError } = await supabase
-        .from("cart")
-        .insert({ user_id: user.id })
-        .select("id")
-        .single(); // .single() is safe here because we just created it
-
-      if (newCartError) {
-        toast({ title: "Error creating cart", variant: "destructive" });
-        return;
-      }
-      cart = newCart; // Assign the newly created cart
-    }
-
-    // The rest of your logic can now safely use cart.id
     const { data: existing } = await supabase
       .from("cart_item")
       .select("*")
@@ -82,11 +58,10 @@ const ProductDetail = () => {
         cart_id: cart.id,
         product_id: Number(id),
         qty: 1,
-        unit_price: product.price, // This is now safe because of FIX 1
+        unit_price: product.price
       });
     }
 
-    queryClient.invalidateQueries({ queryKey: ["cart"] });
     toast({ title: "Added to cart!" });
   };
 

@@ -16,6 +16,7 @@ const Cart = () => {
 
   useEffect(() => {
     if (!user) navigate("/login");
+
   }, [user, navigate]);
 
   const { data: cartItems, isLoading } = useQuery({
@@ -40,14 +41,11 @@ const Cart = () => {
   });
 
   const updateQuantity = useMutation({
-    // FIXED: Expect 'id: number' and 'qty: number' to match your schema
-    mutationFn: async ({ id, qty }: { id: number; qty: number }) => {
-      // FIXED: Your schema has 'qty > 0', so deleting at 0 is correct
-      if (qty <= 0) {
+    mutationFn: async ({ id, quantity }: { id: string; quantity: number }) => {
+      if (quantity <= 0) {
         await supabase.from("cart_item").delete().eq("id", id);
       } else {
-        // FIXED: Use the 'qty' variable, which matches your schema
-        await supabase.from("cart_item").update({ qty }).eq("id", id);
+        await supabase.from("cart_item").update({ quantity }).eq("id", id);
       }
     },
     onSuccess: () => {
@@ -56,9 +54,7 @@ const Cart = () => {
   });
 
   const removeItem = useMutation({
-    // FIXED: Expect 'id: number'
-    mutationFn: async (id: number) => {
-      // FIXED: 'id' is already a number, no need for Number(id)
+    mutationFn: async (id: string) => {
       await supabase.from("cart_item").delete().eq("id", id);
     },
     onSuccess: () => {
@@ -67,10 +63,7 @@ const Cart = () => {
     },
   });
 
-  // This total calculation was already correct and uses 'item.qty'
-  const total =
-    cartItems?.reduce((sum, item) => sum + item.product.price * item.qty, 0) ||
-    0;
+  const total = cartItems?.reduce((sum, item) => sum + item.products.price * item.quantity, 0) || 0;
 
   if (isLoading) return <div className="p-8">Loading...</div>;
 
@@ -95,40 +88,27 @@ const Cart = () => {
               <Card key={item.id} className="p-6">
                 <div className="flex gap-4">
                   <div className="w-24 h-24 bg-muted rounded flex-shrink-0">
-                    {item.product.image_url && (
-                      <img
-                        src={item.product.image_url}
-                        alt={item.product.title}
-                        className="w-full h-full object-cover rounded"
-                      />
+                    {item.products.image_url && (
+                      <img src={item.products.image_url} alt={item.products.name} className="w-full h-full object-cover rounded" />
                     )}
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-semibold">{item.product.title}</h3>
-                    <p className="text-muted-foreground">
-                      ${item.product.price}
-                    </p>
+                    <h3 className="font-semibold">{item.products.name}</h3>
+                    <p className="text-muted-foreground">${item.products.price}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <Button
                       variant="outline"
                       size="icon"
-                      // FIXED: This call now matches the mutation definition
-                      onClick={() =>
-                        updateQuantity.mutate({ id: item.id, qty: item.qty - 1 })
-                      }
+                      onClick={() => updateQuantity.mutate({ id: item.id, quantity: item.quantity - 1 })}
                     >
                       <Minus className="h-4 w-4" />
                     </Button>
-                    {/* This was correct */}
-                    <span className="w-12 text-center">{item.qty}</span>
+                    <span className="w-12 text-center">{item.quantity}</span>
                     <Button
                       variant="outline"
                       size="icon"
-                      // FIXED: Pass 'qty' to match the mutation, not 'quantity'
-                      onClick={() =>
-                        updateQuantity.mutate({ id: item.id, qty: item.qty + 1 })
-                      }
+                      onClick={() => updateQuantity.mutate({ id: item.id, quantity: item.quantity + 1 })}
                     >
                       <Plus className="h-4 w-4" />
                     </Button>
@@ -136,7 +116,6 @@ const Cart = () => {
                   <Button
                     variant="ghost"
                     size="icon"
-                    // FIXED: This call now matches the mutation definition
                     onClick={() => removeItem.mutate(item.id)}
                   >
                     <Trash2 className="h-4 w-4" />
@@ -150,11 +129,7 @@ const Cart = () => {
                 <span className="text-xl font-semibold">Total</span>
                 <span className="text-2xl font-bold">${total.toFixed(2)}</span>
               </div>
-              <Button
-                className="w-full"
-                size="lg"
-                onClick={() => navigate("/buyer/checkout")}
-              >
+              <Button className="w-full" size="lg" onClick={() => navigate("/buyer/checkout")}>
                 Proceed to Checkout
               </Button>
             </Card>

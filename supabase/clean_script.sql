@@ -18,8 +18,7 @@ DELETE FROM "order"
 WHERE placed_at >= NOW() - INTERVAL '1 day';
 
 DELETE FROM address
-WHERE user_id IN (1, 2, 4)
-  AND label IN ('Home', 'Campus', 'Dorm');
+WHERE label IN ('Home', 'Campus', 'Dorm');
 
 DELETE FROM product
 WHERE title IN (

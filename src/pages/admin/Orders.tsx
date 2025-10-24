@@ -10,10 +10,6 @@ import { ArrowLeft } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 
 // Types
-type Profile = {
-  email?: string | null;
-};
-
 type Product = {
   name: string;
   image_url?: string | null;
@@ -52,7 +48,7 @@ type Order = {
   id: number;
   created_at: string;
   total_amount?: number | null;
-  profiles?: Profile | null;
+  user_id: string;
   payment?: Payment | null;
   shipment?: Shipment | null;
   order_item?: OrderItem[];
@@ -100,7 +96,7 @@ const OrderSheet = ({ orderId }: { orderId: number }) => {
         .select(
           `
           *,
-          profiles(email),
+          user:users(user_id)(email),
           payment(*),
           shipment(*),
           address(*),
@@ -236,7 +232,7 @@ const AdminOrders = () => {
         .select(
           `
           *,
-          profiles(email),
+          user:users(user_id)(email),
           payment(*),
           shipment(*),
           address(*),
@@ -303,7 +299,7 @@ const AdminOrders = () => {
                         {String(order.id).slice(0, 8)}
                       </TableCell>
                       <TableCell>
-                        <div>{order.profiles?.email ?? "N/A"}</div>
+                        <div>{order.user?.email ?? "N/A"}</div>
                         {order.address && (
                           <div className="text-xs text-muted-foreground">
                             {order.address.line1}, {order.address.city}

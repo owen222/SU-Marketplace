@@ -50,20 +50,26 @@ WHERE NOT EXISTS (
 -- Additional Addresses
 INSERT INTO address (user_id, label, line1, city, state, postal_code, is_default)
 SELECT * FROM (VALUES
-  (1, 'Home', '12 Ave', 'Springfield', 'SG', '90001', TRUE),
-  (2, 'Campus', '45 St', 'Riverside', 'SG', '92507', TRUE),
-  (4, 'Dorm', '23 Rd', 'Irvine', 'SG', '92612', TRUE)
+  ('3111ffaf-1d69-476d-bbd5-41b9f9ca70f2'::UUID, 'Home', '12 Student Ave', 'Springfield', 'CA', '90001', TRUE),
+  ('47a232d4-edc7-4d1b-a050-7a6d49ef5bfe'::UUID, 'Campus', '45 College St', 'Riverside', 'CA', '92507', TRUE),
+  ('56e20c56-c742-4ce2-8ae3-391713cabd78'::UUID, 'Dorm', '23 University Rd', 'Irvine', 'CA', '92612', TRUE)
 ) AS new_addr(user_id, label, line1, city, state, postal_code, is_default)
 WHERE NOT EXISTS (
-  SELECT 1 FROM address a WHERE a.user_id = new_addr.user_id AND a.label = new_addr.label
+  SELECT 1 FROM address a 
+  WHERE a.user_id = new_addr.user_id  -- No need to cast here, as it's already UUID
+  AND a.label = new_addr.label
 );
 
 -- Additional Orders (15 orders randomly distributed among users)
 DO $$
 DECLARE
-  user_ids INT[] := ARRAY[1,2,4];
+  user_ids UUID[] := ARRAY[
+    '3111ffaf-1d69-476d-bbd5-41b9f9ca70f2'::UUID,
+    '47a232d4-edc7-4d1b-a050-7a6d49ef5bfe'::UUID,
+    '56e20c56-c742-4ce2-8ae3-391713cabd78'::UUID
+  ];
   i INT;
-  order_user INT;
+  order_user UUID;
   order_addr INT;
   product_ids INT[];
   prod_id INT;
@@ -94,7 +100,7 @@ BEGIN
 
       -- Update total_amount
       UPDATE "order"
-      SET total_amount = (SELECT COALESCE(SUM(qty*unit_price),0) FROM order_item WHERE order_id = order_id)
+      SET total_amount = (SELECT COALESCE(SUM(qty*unit_price),0) FROM order_item)
       WHERE id = order_id;
 
       -- Create shipment

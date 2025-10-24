@@ -9,10 +9,50 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { ArrowLeft } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 
-// Helper for displaying statuses
+// Types
+type Product = {
+  name: string;
+  image_url?: string | null;
+};
+
+type OrderItem = {
+  qty: number;
+  unit_price: number;
+  line_total?: number;
+  product?: Product;
+};
+
+type Payment = {
+  status?: string | null;
+  amount?: number | null;
+  paid_at?: string | null;
+};
+
+type Shipment = {
+  status?: string | null;
+  carrier?: string | null;
+  tracking_no?: string | null;
+};
+
+type Profile = {
+  email?: string | null;
+};
+
+type Order = {
+  id: number;
+  created_at: string;
+  total_amount?: number | null;
+  profiles?: Profile | null;
+  payment?: Payment | null;
+  shipment?: Shipment | null;
+  order_item?: OrderItem[];
+};
+
+// Helpers
 const statusBadge = (value?: string) => {
   const v = (value || "unknown").toLowerCase();
   const base = "capitalize";
+
   if (["paid", "succeeded", "completed", "delivered", "shipped"].includes(v)) {
     return <Badge className={base}>{value}</Badge>;
   }
@@ -25,11 +65,10 @@ const statusBadge = (value?: string) => {
   return <Badge variant="outline" className={base}>{value || "Unknown"}</Badge>;
 };
 
-// Currency helper
 const currency = (n: number | null | undefined) =>
   typeof n === "number" ? n.toFixed(2) : "0.00";
 
-// Drawer Component for Viewing Order Details
+// Order Detail Drawer
 const OrderDrawerTrigger = ({ orderId }: { orderId: number }) => (
   <Sheet>
     <SheetTrigger asChild>
@@ -42,8 +81,8 @@ const OrderDrawerTrigger = ({ orderId }: { orderId: number }) => (
 );
 
 const OrderSheet = ({ orderId }: { orderId: number }) => {
-  const { data, isLoading } = useQuery({
-    queryKey: ["order-detail", orderId],
+  const { data: order, isLoading } = useQuery<Order>({
+    queryKey: ["admin-order-detail", orderId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("order")
@@ -62,9 +101,12 @@ const OrderSheet = ({ orderId }: { orderId: number }) => {
         `
         )
         .eq("id", orderId)
-        .single();
+        .maybeSingle();
+
       if (error) throw error;
-      return data;
+      if (!data) return null;
+
+      return (order || []) as Order;
     },
   });
 
@@ -78,43 +120,44 @@ const OrderSheet = ({ orderId }: { orderId: number }) => {
         <div className="p-4">Loading...</div>
       ) : (
         <div className="p-4 space-y-6">
-          {/* Payment & Shipment Summary */}
+          {/* Payment & Shipment*/}
           <div className="grid grid-cols-2 gap-4">
             <div className="rounded-lg border p-3">
               <div className="text-sm font-medium mb-1">Payment</div>
               <div className="text-sm">
-                Status: {data?.payment?.status ?? "Pending"}
+                Status: {order?.payment?.status ?? "Pending"}
               </div>
               <div className="text-xs text-muted-foreground">
-                Amount: ${Number(data?.payment?.amount ?? 0).toFixed(2)}
+                Amount: ${Number(order?.payment?.amount ?? 0).toFixed(2)}
               </div>
-              {data?.payment?.paid_at && (
+              {order?.payment?.paid_at && (
                 <div className="text-xs text-muted-foreground">
-                  Paid At: {new Date(data.payment.paid_at).toLocaleString()}
+                  Paid At: {new Date(order.payment.paid_at).toLocaleString()}
                 </div>
               )}
             </div>
+
             <div className="rounded-lg border p-3">
               <div className="text-sm font-medium mb-1">Shipment</div>
               <div className="text-sm">
-                Status: {data?.shipment?.status ?? "Pending"}
+                Status: {order?.shipment?.status ?? "Pending"}
               </div>
               <div className="text-xs text-muted-foreground">
-                {data?.shipment?.carrier
-                  ? `Carrier: ${data.shipment.carrier}`
+                {order?.shipment?.carrier
+                  ? `Carrier: ${order.shipment.carrier}`
                   : "—"}
-                {data?.shipment?.tracking_no
-                  ? ` · TN: ${data.shipment.tracking_no}`
+                {order?.shipment?.tracking_no
+                  ? ` · TN: ${order.shipment.tracking_no}`
                   : ""}
               </div>
             </div>
           </div>
 
-          {/* Line Items Section */}
+          {/* Line Items */}
           <div>
             <div className="text-sm font-medium mb-2">Items</div>
             <div className="space-y-2">
-              {data?.order_item?.map((it: any, idx: number) => (
+              {order?.order_item?.map((it, idx) => (
                 <div
                   key={idx}
                   className="flex items-center justify-between rounded-md border p-2"
@@ -147,7 +190,7 @@ const OrderSheet = ({ orderId }: { orderId: number }) => {
             <div className="mt-4 text-right text-sm">
               <span className="mr-2 text-muted-foreground">Order Total:</span>
               <span className="font-semibold">
-                ${Number(data?.total_amount ?? 0).toFixed(2)}
+                ${Number(order?.total_amount ?? 0).toFixed(2)}
               </span>
             </div>
           </div>
@@ -161,7 +204,7 @@ const OrderSheet = ({ orderId }: { orderId: number }) => {
 const AdminOrders = () => {
   const navigate = useNavigate();
 
-  const { data: orders } = useQuery({
+  const { data: orders } = useQuery<Order[]>({
     queryKey: ["admin-orders"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -169,7 +212,7 @@ const AdminOrders = () => {
         .select(
           `
           *,
-          profile(email),
+          profiles(email),
           payment(*),
           shipment(*),
           order_item(
@@ -182,13 +225,15 @@ const AdminOrders = () => {
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      return data ?? [];
+      if (!data) return null;
+
+      return (orders || []) as Order[];
     },
   });
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar showSearch={false}/>
+      <Navbar showSearch={false} />
       <div className="p-8 container mx-auto max-w-7xl">
         <Button variant="ghost" onClick={() => navigate("/admin")} className="mb-8">
           <ArrowLeft className="mr-2 h-4 w-4" />
@@ -216,20 +261,13 @@ const AdminOrders = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {orders?.map((order: any) => {
-                  const itemCount =
-                    order.order_item?.reduce(
-                      (s: any, i: any) => s + (i.qty ?? 0),
-                      0
-                    ) ?? 0;
+                {orders?.map((order) => {
+                  const itemCount = order.order_item?.reduce((s, i) => s + (i.qty ?? 0), 0) ?? 0;
                   const preview = (order.order_item ?? [])
                     .slice(0, 2)
-                    .map((i: any) => i.product?.name || "Item")
+                    .map((i) => i.product?.name || "Item")
                     .join(", ");
-                  const more = Math.max(
-                    (order.order_item?.length ?? 0) - 2,
-                    0
-                  );
+                  const more = Math.max((order.order_item?.length ?? 0) - 2, 0);
 
                   const paymentStatus = order.payment?.status ?? "Pending";
                   const shipmentStatus = order.shipment?.status ?? "Pending";

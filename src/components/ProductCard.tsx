@@ -34,7 +34,7 @@ export function ProductCard({ product }: { product: ProductCardModel }) {
           {available > 10
             ? "In stock"
             : available > 0
-            ? `Stock: ${available}`
+            ? `${available} Left`
             : "Out of stock"}
         </div>
 

@@ -184,7 +184,7 @@ const ProductDetail = () => {
                 {available > 10
                   ? "In stock"
                   : available > 0
-                    ? `Stock: ${available}`
+                    ? `${available} Left`
                     : "Out of stock"}
               </p>
             </div>

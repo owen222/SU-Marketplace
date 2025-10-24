@@ -59,7 +59,7 @@ const ProductDetail = () => {
 
       // 1) Try to find cart
       const { data: existingCart, error: cartErr } = await supabase
-        .from("cart_v2") // CHANGED
+        .from("cart") // CHANGED
         .select("id")
         .eq("user_id", user.id)
         .maybeSingle();
@@ -73,7 +73,7 @@ const ProductDetail = () => {
       } else {
         // 2) Cart does NOT exist, create one
         const { data: newCart, error: createCartErr } = await supabase
-          .from("cart_v2") // CHANGED
+          .from("cart") // CHANGED
           .insert({ user_id: user.id })
           .select("id")
           .single();
@@ -90,7 +90,7 @@ const ProductDetail = () => {
 
       // 3) Find existing cart item
       const { data: existingItem } = await supabase
-        .from("cart_item_v2") // CHANGED
+        .from("cart_item") // CHANGED
         .select("id, qty")
         .eq("cart_id", cartId)
         .eq("product_id", productId)
@@ -100,13 +100,13 @@ const ProductDetail = () => {
       if (existingItem) {
         // Update
         const { error } = await supabase
-          .from("cart_item_v2") // CHANGED
+          .from("cart_item") // CHANGED
           .update({ qty: (existingItem.qty ?? 0) + 1 })
           .eq("id", existingItem.id);
         if (error) throw error;
       } else {
         // Insert
-        const { error } = await supabase.from("cart_item_v2").insert({ // CHANGED
+        const { error } = await supabase.from("cart_item").insert({ // CHANGED
           cart_id: cartId,
           product_id: productId,
           qty: 1,
@@ -118,7 +118,7 @@ const ProductDetail = () => {
     onSuccess: () => {
       toast({ title: "Added to cart!" });
       // CHANGED: Match the new queryKey
-      queryClient.invalidateQueries({ queryKey: ["cart_v2", user?.id] });
+      queryClient.invalidateQueries({ queryKey: ["cart", user?.id] });
     },
     onError: (error: Error) => {
       toast({

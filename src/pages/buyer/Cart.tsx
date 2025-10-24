@@ -21,7 +21,7 @@ type ProductRow = {
 // As requested: A manual type for the joined cart item
 type CartItemWithProduct = {
   id: number;
-  cart_id: number; // This will be the ID from cart_v2
+  cart_id: number; // This will be the ID from cart
   product_id: number;
   qty: number;
   unit_price: number;
@@ -40,10 +40,10 @@ const Cart = () => {
 
   // Use the new manual type here
   const { data: cartItems, isLoading } = useQuery<CartItemWithProduct[]>({
-    queryKey: ["cart_v2", user!.id], // CHANGED
+    queryKey: ["cart", user!.id], // CHANGED
     queryFn: async () => {
       const { data: cart } = await supabase
-        .from("cart_v2") // CHANGED
+        .from("cart") // CHANGED
         .select("id")
         .eq("user_id", user!.id)
         .limit(1)
@@ -52,7 +52,7 @@ const Cart = () => {
       if (!cart) return [];
 
       const { data, error } = await supabase
-        .from("cart_item_v2") // CHANGED
+        .from("cart_item") // CHANGED
         .select("*, product(*)") // This join is correct
         .eq("cart_id", cart.id);
 
@@ -66,24 +66,24 @@ const Cart = () => {
   const updateQuantity = useMutation({
     mutationFn: async ({ id, qty }: { id: number; qty: number }) => {
       if (qty <= 0) {
-        await supabase.from("cart_item_v2").delete().eq("id", id); // CHANGED
+        await supabase.from("cart_item").delete().eq("id", id); // CHANGED
       } else {
-        await supabase.from("cart_item_v2").update({ qty }).eq("id", id); // CHANGED
+        await supabase.from("cart_item").update({ qty }).eq("id", id); // CHANGED
       }
     },
     onSuccess: () => {
       // CHANGED: Match the new queryKey
-      queryClient.invalidateQueries({ queryKey: ["cart_v2", user?.id] });
+      queryClient.invalidateQueries({ queryKey: ["cart", user?.id] });
     },
   });
 
   const removeItem = useMutation({
     mutationFn: async (id: number) => {
-      await supabase.from("cart_item_v2").delete().eq("id", id); // CHANGED
+      await supabase.from("cart_item").delete().eq("id", id); // CHANGED
     },
     onSuccess: () => {
       // CHANGED: Match the new queryKey
-      queryClient.invalidateQueries({ queryKey: ["cart_v2", user?.id] });
+      queryClient.invalidateQueries({ queryKey: ["cart", user?.id] });
       toast({ title: "Item removed from cart" });
     },
   });

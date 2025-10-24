@@ -10,22 +10,23 @@ import { ArrowLeft } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 
 // Types
+type Profile = {
+  email?: string | null;
+};
+
 type Product = {
   name: string;
   image_url?: string | null;
 };
 
-type OrderItem = {
-  qty: number;
-  unit_price: number;
-  line_total?: number;
-  product?: Product;
-};
-
-type Payment = {
-  status?: string | null;
-  amount?: number | null;
-  paid_at?: string | null;
+type Address = {
+  id: number;
+  line1?: string | null;
+  line2?: string | null;
+  city?: string | null;
+  state?: string | null;
+  zip?: string | null;
+  country?: string | null;
 };
 
 type Shipment = {
@@ -34,8 +35,17 @@ type Shipment = {
   tracking_no?: string | null;
 };
 
-type Profile = {
-  email?: string | null;
+type Payment = {
+  status?: string | null;
+  amount?: number | null;
+  paid_at?: string | null;
+};
+
+type OrderItem = {
+  qty: number;
+  unit_price: number;
+  line_total?: number;
+  product?: Product;
 };
 
 type Order = {
@@ -46,6 +56,7 @@ type Order = {
   payment?: Payment | null;
   shipment?: Shipment | null;
   order_item?: OrderItem[];
+  address?: Address | null;
 };
 
 // Helpers
@@ -92,6 +103,7 @@ const OrderSheet = ({ orderId }: { orderId: number }) => {
           profiles(email),
           payment(*),
           shipment(*),
+          address(*),
           order_item(
             qty,
             unit_price,
@@ -120,7 +132,7 @@ const OrderSheet = ({ orderId }: { orderId: number }) => {
         <div className="p-4">Loading...</div>
       ) : (
         <div className="p-4 space-y-6">
-          {/* Payment & Shipment*/}
+          {/* Payment & Shipment */}
           <div className="grid grid-cols-2 gap-4">
             <div className="rounded-lg border p-3">
               <div className="text-sm font-medium mb-1">Payment</div>
@@ -152,6 +164,18 @@ const OrderSheet = ({ orderId }: { orderId: number }) => {
               </div>
             </div>
           </div>
+
+          {/* Shipping Address */}
+          {order?.address && (
+            <div className="rounded-lg border p-3 mb-4">
+              <div className="text-sm font-medium mb-1">Shipping Address</div>
+              <div className="text-sm">
+                {order.address.line1} {order.address.line2 && `, ${order.address.line2}`} <br />
+                {order.address.city}, {order.address.state} {order.address.zip} <br />
+                {order.address.country}
+              </div>
+            </div>
+          )}
 
           {/* Line Items */}
           <div>
@@ -215,6 +239,7 @@ const AdminOrders = () => {
           profiles(email),
           payment(*),
           shipment(*),
+          address(*),
           order_item(
             qty,
             unit_price,
@@ -277,7 +302,14 @@ const AdminOrders = () => {
                       <TableCell className="font-mono">
                         {String(order.id).slice(0, 8)}
                       </TableCell>
-                      <TableCell>{order.profiles?.email ?? "N/A"}</TableCell>
+                      <TableCell>
+                        <div>{order.profiles?.email ?? "N/A"}</div>
+                        {order.address && (
+                          <div className="text-xs text-muted-foreground">
+                            {order.address.line1}, {order.address.city}
+                          </div>
+                        )}
+                      </TableCell>
                       <TableCell>
                         <div className="text-sm">
                           {itemCount} item{itemCount !== 1 ? "s" : ""}

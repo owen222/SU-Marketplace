@@ -11,48 +11,64 @@ import { Navbar } from "@/components/Navbar";
 
 // Types
 type Product = {
-  name: string;
+  id: number;
+  title: string;
+  description?: string | null;
+  price: number;
+  stock: number;
   image_url?: string | null;
 };
 
 type Address = {
   id: number;
-  line1?: string | null;
+  user_id: string;
+  label?: string | null;
+  line1: string;
   line2?: string | null;
-  city?: string | null;
+  city: string;
   state?: string | null;
-  zip?: string | null;
-  country?: string | null;
+  postal_code: string;
 };
 
 type Shipment = {
-  status?: string | null;
+  id: number;
+  order_id: number;
   carrier?: string | null;
   tracking_no?: string | null;
-};
-
-type Payment = {
-  status?: string | null;
-  amount?: number | null;
-  paid_at?: string | null;
+  status: string;
 };
 
 type OrderItem = {
+  id: number;
+  order_id: number;
+  product_id: number;
   qty: number;
   unit_price: number;
-  line_total?: number;
-  product?: Product;
+  line_total: number;
+};
+
+type Payment = {
+  id: number;
+  order_id: number;
+  amount: number;
+  status: string;
 };
 
 type Order = {
   id: number;
-  created_at: string;
-  total_amount?: number | null;
   user_id: string;
-  payment?: Payment | null;
-  shipment?: Shipment | null;
-  order_item?: OrderItem[];
-  address?: Address | null;
+  status: string;
+  total_amount: number;
+  address_id: number;
+};
+
+type NestedOrder = Order & {
+  payment?: Payment;
+  shipment?: Shipment;
+  address?: Address;
+  order_item?: (OrderItem & {
+    product?: Product;
+  })[];
 };
 
 // Helpers
@@ -83,173 +99,194 @@ const OrderDrawerTrigger = ({ orderId }: { orderId: number }) => (
         View
       </Button>
     </SheetTrigger>
-    <OrderSheet orderId={orderId} />
+    {/* <OrderSheet orderId={orderId} /> */}
   </Sheet>
 );
 
-const OrderSheet = ({ orderId }: { orderId: number }) => {
-  const { data: order, isLoading } = useQuery<Order>({
-    queryKey: ["admin-order-detail", orderId],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("order")
-        .select(
-          `
-          *,
-          user:users(user_id)(email),
-          payment(*),
-          shipment(*),
-          address(*),
-          order_item(
-            qty,
-            unit_price,
-            line_total,
-            product:product(name, image_url)
-          )
-        `
-        )
-        .eq("id", orderId)
-        .maybeSingle();
+// const OrderSheet = ({ orderId }: { orderId: number }) => {
+//   const { data: order, isLoading } = useQuery<Order>({
+//     queryKey: ["admin-order-detail", orderId],
+//     queryFn: async () => {
+//       const { data, error } = await supabase
+//         .from("order")
+//         .select(
+//           `
+//           *,
+//           user:users(user_id)(email),
+//           payment(*),
+//           shipment(*),
+//           address(*),
+//           order_item(
+//             qty,
+//             unit_price,
+//             line_total,
+//             product:product(name, image_url)
+//           )
+//         `
+//         )
+//         .eq("id", orderId)
+//         .maybeSingle();
 
-      if (error) throw error;
-      if (!data) return null;
+//       if (error) throw error;
+//       if (!data) return null;
 
-      return (order || []) as Order;
-    },
-  });
+//       return (order || []) as Order;
+//     },
+//   });
 
-  return (
-    <SheetContent className="w-full sm:max-w-xl overflow-y-auto">
-      <SheetHeader>
-        <SheetTitle>Order #{orderId}</SheetTitle>
-      </SheetHeader>
+//   return (
+//     <SheetContent className="w-full sm:max-w-xl overflow-y-auto">
+//       <SheetHeader>
+//         <SheetTitle>Order #{orderId}</SheetTitle>
+//       </SheetHeader>
 
-      {isLoading ? (
-        <div className="p-4">Loading...</div>
-      ) : (
-        <div className="p-4 space-y-6">
-          {/* Payment & Shipment */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="rounded-lg border p-3">
-              <div className="text-sm font-medium mb-1">Payment</div>
-              <div className="text-sm">
-                Status: {order?.payment?.status ?? "Pending"}
-              </div>
-              <div className="text-xs text-muted-foreground">
-                Amount: ${Number(order?.payment?.amount ?? 0).toFixed(2)}
-              </div>
-              {order?.payment?.paid_at && (
-                <div className="text-xs text-muted-foreground">
-                  Paid At: {new Date(order.payment.paid_at).toLocaleString()}
-                </div>
-              )}
-            </div>
+//       {isLoading ? (
+//         <div className="p-4">Loading...</div>
+//       ) : (
+//         <div className="p-4 space-y-6">
+//           {/* Payment & Shipment */}
+//           <div className="grid grid-cols-2 gap-4">
+//             <div className="rounded-lg border p-3">
+//               <div className="text-sm font-medium mb-1">Payment</div>
+//               <div className="text-sm">
+//                 Status: {order?.payment?.status ?? "Pending"}
+//               </div>
+//               <div className="text-xs text-muted-foreground">
+//                 Amount: ${Number(order?.payment?.amount ?? 0).toFixed(2)}
+//               </div>
+//               {order?.payment?.paid_at && (
+//                 <div className="text-xs text-muted-foreground">
+//                   Paid At: {new Date(order.payment.paid_at).toLocaleString()}
+//                 </div>
+//               )}
+//             </div>
 
-            <div className="rounded-lg border p-3">
-              <div className="text-sm font-medium mb-1">Shipment</div>
-              <div className="text-sm">
-                Status: {order?.shipment?.status ?? "Pending"}
-              </div>
-              <div className="text-xs text-muted-foreground">
-                {order?.shipment?.carrier
-                  ? `Carrier: ${order.shipment.carrier}`
-                  : "—"}
-                {order?.shipment?.tracking_no
-                  ? ` · TN: ${order.shipment.tracking_no}`
-                  : ""}
-              </div>
-            </div>
-          </div>
+//             <div className="rounded-lg border p-3">
+//               <div className="text-sm font-medium mb-1">Shipment</div>
+//               <div className="text-sm">
+//                 Status: {order?.shipment?.status ?? "Pending"}
+//               </div>
+//               <div className="text-xs text-muted-foreground">
+//                 {order?.shipment?.carrier
+//                   ? `Carrier: ${order.shipment.carrier}`
+//                   : "—"}
+//                 {order?.shipment?.tracking_no
+//                   ? ` · TN: ${order.shipment.tracking_no}`
+//                   : ""}
+//               </div>
+//             </div>
+//           </div>
 
-          {/* Shipping Address */}
-          {order?.address && (
-            <div className="rounded-lg border p-3 mb-4">
-              <div className="text-sm font-medium mb-1">Shipping Address</div>
-              <div className="text-sm">
-                {order.address.line1} {order.address.line2 && `, ${order.address.line2}`} <br />
-                {order.address.city}, {order.address.state} {order.address.zip} <br />
-                {order.address.country}
-              </div>
-            </div>
-          )}
+//           {/* Shipping Address */}
+//           {order?.address && (
+//             <div className="rounded-lg border p-3 mb-4">
+//               <div className="text-sm font-medium mb-1">Shipping Address</div>
+//               <div className="text-sm">
+//                 {order.address.line1} {order.address.line2 && `, ${order.address.line2}`} <br />
+//                 {order.address.city}, {order.address.state} {order.address.zip} <br />
+//                 {order.address.country}
+//               </div>
+//             </div>
+//           )}
 
-          {/* Line Items */}
-          <div>
-            <div className="text-sm font-medium mb-2">Items</div>
-            <div className="space-y-2">
-              {order?.order_item?.map((it, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center justify-between rounded-md border p-2"
-                >
-                  <div className="flex items-center gap-3">
-                    {it.product?.image_url && (
-                      <img
-                        src={it.product.image_url}
-                        alt={it.product.name}
-                        className="h-10 w-10 rounded object-cover"
-                      />
-                    )}
-                    <div>
-                      <div className="text-sm">{it.product?.name ?? "Product"}</div>
-                      <div className="text-xs text-muted-foreground">
-                        Qty: {it.qty}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="text-sm">
-                    ${Number(it.unit_price ?? 0).toFixed(2)} × {it.qty} ={" "}
-                    <span className="font-medium">
-                      ${Number(it.line_total ?? it.qty * it.unit_price).toFixed(2)}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
+//           {/* Line Items */}
+//           <div>
+//             <div className="text-sm font-medium mb-2">Items</div>
+//             <div className="space-y-2">
+//               {order?.order_item?.map((it, idx) => (
+//                 <div
+//                   key={idx}
+//                   className="flex items-center justify-between rounded-md border p-2"
+//                 >
+//                   <div className="flex items-center gap-3">
+//                     {it.product?.image_url && (
+//                       <img
+//                         src={it.product.image_url}
+//                         alt={it.product.name}
+//                         className="h-10 w-10 rounded object-cover"
+//                       />
+//                     )}
+//                     <div>
+//                       <div className="text-sm">{it.product?.name ?? "Product"}</div>
+//                       <div className="text-xs text-muted-foreground">
+//                         Qty: {it.qty}
+//                       </div>
+//                     </div>
+//                   </div>
+//                   <div className="text-sm">
+//                     ${Number(it.unit_price ?? 0).toFixed(2)} × {it.qty} ={" "}
+//                     <span className="font-medium">
+//                       ${Number(it.line_total ?? it.qty * it.unit_price).toFixed(2)}
+//                     </span>
+//                   </div>
+//                 </div>
+//               ))}
+//             </div>
 
-            <div className="mt-4 text-right text-sm">
-              <span className="mr-2 text-muted-foreground">Order Total:</span>
-              <span className="font-semibold">
-                ${Number(order?.total_amount ?? 0).toFixed(2)}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
-    </SheetContent>
-  );
-};
+//             <div className="mt-4 text-right text-sm">
+//               <span className="mr-2 text-muted-foreground">Order Total:</span>
+//               <span className="font-semibold">
+//                 ${Number(order?.total_amount ?? 0).toFixed(2)}
+//               </span>
+//             </div>
+//           </div>
+//         </div>
+//       )}
+//     </SheetContent>
+//   );
+// };
 
 // Main Orders Page
 const AdminOrders = () => {
   const navigate = useNavigate();
 
-  const { data: orders } = useQuery<Order[]>({
+  const { data: adminOrders } = useQuery<NestedOrder[]>({
     queryKey: ["admin-orders"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data: orders } = await supabase
         .from("order")
-        .select(
-          `
-          *,
-          user:users(user_id)(email),
-          payment(*),
-          shipment(*),
-          address(*),
-          order_item(
-            qty,
-            unit_price,
-            product:product(name)
-          )
-        `
-        )
-        .order("created_at", { ascending: false });
+        .select("id, user_id, status, total_amount, address_id");
+      
+      if (!orders) return [];
 
-      if (error) throw error;
-      if (!data) return null;
+      const result = await Promise.all(orders.map(async (order) => {
+        const { data: address } = await supabase
+          .from("address")
+          .select("id, user_id, label, line1, line2, city, state, postal_code")
+          .eq("id", order.address_id)
+          .single();
 
-      return (orders || []) as Order[];
-    },
+        const { data: payment } = await supabase
+          .from("payment")
+          .select("id, order_id, amount, status")
+          .eq("order_id", order.id)
+          .single();
+        
+        const { data: shipment } = await supabase
+          .from("shipment")
+          .select("id, order_id, carrier, tracking_no, status")
+          .eq("order_id", order.id)
+          .single();
+
+        const { data: orderItems } = await supabase
+          .from("order_item")
+          .select("id, order_id, product_id, qty, unit_price, line_total, product(id, title, description, price, stock, image_url)")
+          .eq("order_id", order.id);
+
+        return {
+          ...order,
+          address: address,
+          payment: payment,
+          shipment: shipment,
+          order_item: orderItems?.map(item => ({
+            ...item,
+            product: item.product,
+          })) || [],
+        };
+      }));
+
+      return result;
+    }
   });
 
   return (

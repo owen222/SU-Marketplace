@@ -50,9 +50,9 @@ WHERE NOT EXISTS (
 -- Additional Addresses
 INSERT INTO address (user_id, label, line1, city, state, postal_code, is_default)
 SELECT * FROM (VALUES
-  ('3111ffaf-1d69-476d-bbd5-41b9f9ca70f2'::UUID, 'Home', '12 Student Ave', 'Springfield', 'CA', '90001', TRUE),
-  ('47a232d4-edc7-4d1b-a050-7a6d49ef5bfe'::UUID, 'Campus', '45 College St', 'Riverside', 'CA', '92507', TRUE),
-  ('56e20c56-c742-4ce2-8ae3-391713cabd78'::UUID, 'Dorm', '23 University Rd', 'Irvine', 'CA', '92612', TRUE)
+  ('3111ffaf-1d69-476d-bbd5-41b9f9ca70f2'::UUID, 'Home', '12 Student Ave', 'Springfield', 'SG', '90001', TRUE),
+  ('47a232d4-edc7-4d1b-a050-7a6d49ef5bfe'::UUID, 'Campus', '45 blank St', 'Riverside', 'SG', '92507', TRUE),
+  ('56e20c56-c742-4ce2-8ae3-391713cabd78'::UUID, 'Dorm', '23 high Rd', 'Irvine', 'SG', '92612', TRUE)
 ) AS new_addr(user_id, label, line1, city, state, postal_code, is_default)
 WHERE NOT EXISTS (
   SELECT 1 FROM address a 

@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Trash2, Plus, Minus, ArrowLeft } from "lucide-react";
+import { Trash2, Plus, Minus, ArrowLeft, CreditCard } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useEffect } from "react";
 import { useAuth } from "@/auth/AuthContext";
@@ -37,6 +37,25 @@ const Cart = () => {
   useEffect(() => {
     if (!user) navigate("/login");
   }, [user, navigate]);
+
+  // --- NEW QUERY TO CHECK FOR UNPAID ORDER ---
+  const { data: unpaidOrder } = useQuery({
+    queryKey: ["unpaidOrder", user?.id],
+    queryFn: async () => {
+      if (!user) return null;
+      const { data } = await supabase
+        .from("order")
+        .select("id, payment!inner(status)")
+        .eq("user_id", user.id)
+        .eq("payment.status", "pending")
+        .order("placed_at", { ascending: false }) // Get most recent
+        .limit(1)
+        .maybeSingle(); // Get one or null
+      // The result is an object with 'id' and 'payment' (which has 'status')
+      return data as { id: number, payment: { status: string } } | null;
+    },
+    enabled: !!user,
+  });
 
   // Use the new manual type here
   const { data: cartItems, isLoading } = useQuery<CartItemWithProduct[]>({
@@ -105,6 +124,26 @@ const Cart = () => {
         </Button>
 
         <h1 className="text-3xl font-bold mb-8">Shopping Cart</h1>
+
+        {/* --- UNPAID ORDER ALERT (MOVED FROM CHECKOUT) --- */}
+        {unpaidOrder && (
+          <Card className="mb-6 bg-yellow-50 border-yellow-300">
+            <div className="p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <p className="text-yellow-800 font-medium text-center sm:text-left">
+                You have an unpaid order (Order #{unpaidOrder.id}).
+              </p>
+              <Button
+                variant="default"
+                className="bg-yellow-600 hover:bg-yellow-700 w-full sm:w-auto"
+                onClick={() => navigate(`/buyer/orders/${unpaidOrder.id}`)}
+              >
+                <CreditCard className="mr-2 h-4 w-4" />
+                Pay For Order
+              </Button>
+            </div>
+          </Card>
+        )}
+        {/* --- END UNPAID ORDER ALERT --- */}
 
         {!cartItems || cartItems.length === 0 ? (
           <Card className="p-8 text-center">

@@ -150,16 +150,19 @@ export type Database = {
       }
       category: {
         Row: {
+          description: string | null
           id: number
           name: string
           parent_id: number | null
         }
         Insert: {
+          description?: string | null
           id?: number
           name: string
           parent_id?: number | null
         }
         Update: {
+          description?: string | null
           id?: number
           name?: string
           parent_id?: number | null
@@ -355,6 +358,7 @@ export type Database = {
           faculty: string | null
           full_name: string
           id: number
+          phone: string | null
           university: string | null
           user_id: string
           year: number | null
@@ -363,6 +367,7 @@ export type Database = {
           faculty?: string | null
           full_name: string
           id?: number
+          phone?: string | null
           university?: string | null
           user_id: string
           year?: number | null
@@ -371,6 +376,7 @@ export type Database = {
           faculty?: string | null
           full_name?: string
           id?: number
+          phone?: string | null
           university?: string | null
           user_id?: string
           year?: number | null
@@ -470,6 +476,7 @@ export type Database = {
       get_my_user_id: { Args: never; Returns: number }
       get_user_bigint_id: { Args: never; Returns: number }
       is_users_cart_item: { Args: { item_id: number }; Returns: boolean }
+      place_full_order: { Args: { p_address_id: number }; Returns: number }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       sign_up_user: {
@@ -619,3 +626,4 @@ export const Constants = {
     },
   },
 } as const
+

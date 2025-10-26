@@ -19,7 +19,7 @@ export default function Login() {
 
   const { toast } = useToast();
   // Get the REAL auth functions from our new context
-  const { signIn, signUp } = useAuth();
+  const { signIn, signUp, role } = useAuth();
   const navigate = useNavigate();
 
   const onSignIn = async (e: React.FormEvent) => {

@@ -20,7 +20,7 @@ const Analytics = () => {
     completedOrders: 0,
   });
   const [loading, setLoading] = useState(true);
-  const { user } = useAuth();
+  const { user, role } = useAuth();
 
   useEffect(() => {
     checkAdminAndFetchAnalytics();
@@ -31,7 +31,7 @@ const Analytics = () => {
       navigate("/auth");
       return;
     }
-    if (user.role !== "admin") {
+    if (role !== "admin") {
       navigate("/");
       toast({
         title: "Access Denied",

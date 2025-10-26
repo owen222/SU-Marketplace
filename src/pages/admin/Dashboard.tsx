@@ -10,12 +10,12 @@ import { Navbar } from "@/components/Navbar";
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, role } = useAuth();
 
   useEffect(() => {
     if (!user) {
       navigate("/login");
-    } else if (user.role !== "admin") {
+    } else if (role !== "admin") {
       navigate("/");
     }
   }, [user, navigate]);
@@ -39,10 +39,10 @@ const AdminDashboard = () => {
         totalShipments: shipments.count || 0,
       };
     },
-    enabled: user.role === "admin",
+    enabled: role === "admin",
   });
 
-  if (user.role !== "admin") {
+  if (role !== "admin") {
     return <div className="p-8">Loading...</div>;
   }
 

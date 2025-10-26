@@ -31,12 +31,12 @@ const AdminProducts = () => {
     image_url: "",
   });
 
-  const { user } = useAuth();
+  const { user, role } = useAuth();
 
   useEffect(() => {
     if (!user) {
       navigate("/login");
-    } else if (user.role !== "admin") {
+    } else if (role !== "admin") {
       navigate("/");
     }
   }, [user, navigate]);
@@ -50,7 +50,7 @@ const AdminProducts = () => {
         .order("created_at", { ascending: false });
       return data || [];
     },
-    enabled: user.role === "admin",
+    enabled: role === "admin",
   });
 
   const { data: categories } = useQuery({

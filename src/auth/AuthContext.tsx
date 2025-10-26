@@ -8,12 +8,13 @@ import {
 } from "react";
 import { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { signInUser, signUpUser, signOutUser } from "@/auth/AuthService";
+import { signInUser, signUpUser, signOutUser, fetchUserRole } from "@/auth/AuthService";
 
 export type AuthUser = User;
 
 type AuthContextType = {
   user: AuthUser | null;
+  role: string | null;
   session: Session | null;
   isLoading: boolean;
   signIn: typeof signInUser;
@@ -26,7 +27,38 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [role, setRole] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+   const handleSignIn = async (params: { email: string; password: string }) => {
+    const { user, session } = await signInUser(params); // call original service
+    setUser(user);
+    setSession(session);
+
+    // fetch and save role
+    const fetchedRole = await fetchUserRole(user.id);
+    setRole(fetchedRole);
+
+    return { user, session };
+  };
+
+  const handleSignUp = async (params: {
+    email: string;
+    password: string;
+    fullName: string;
+    role?: string;
+  }) => {
+    const newUser = await signUpUser(params);
+    // If you want auto login role load after signup, you can also fetch role here.
+    return newUser;
+  };
+
+  const handleSignOut = async () => {
+    await signOutUser();
+    setUser(null);
+    setSession(null);
+    setRole(null);
+  };
 
   // Listen to Supabase auth state changes
   useEffect(() => {
@@ -45,6 +77,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       (_event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
+
+        if (session?.user) {
+          fetchUserRole(session.user.id).then(setRole);
+        } else {
+          setRole(null);
+}
+
         setIsLoading(false);
       },
     );
@@ -58,13 +97,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(
     () => ({
       session,
+      role,
       user,
       isLoading,
-      signIn: signInUser,
-      signUp: signUpUser,
-      signOut: signOutUser,
+      signIn: handleSignIn,
+      signUp: handleSignUp,
+      signOut: handleSignOut,
     }),
-    [session, user, isLoading],
+    [session, role, user, isLoading],
   );
 
   return (

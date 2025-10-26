@@ -38,16 +38,30 @@ export async function signInUser(params: { email: string; password: string }) {
   const { email, password } = params;
 
   // Use Supabase's built-in signIn
-  const { data, error } = await supabase.auth.signInWithPassword({
+  const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
     email: email.trim().toLowerCase(),
     password: password,
   });
 
-  if (error || !data.session) {
+  if (authError || !authData.session) {
     throw new Error("Invalid email or password.");
   }
   // The session is set automatically by onAuthStateChange
-  return { user: data.user, session: data.session };
+  return { user: authData.user, session: authData.session };
+}
+
+export async function fetchUserRole(userId) {
+  const {data: userData, error: queryError} = await supabase
+  .from("user")
+  .select("role")
+  .eq("id", userId)
+  .single();
+
+  if (queryError || !userData) {
+    throw new Error("Error fetching user role!");
+  }
+
+  return userData ? userData.role : null;
 }
 
 export async function signOutUser() {

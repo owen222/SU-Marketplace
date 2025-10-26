@@ -36,7 +36,7 @@ export function Navbar({
 
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user, signOut } = useAuth();
+  const { user, signOut, role } = useAuth();
 
   // Keep local input synced when parent updates (e.g., picking a suggestion)
   useEffect(() => {
@@ -89,13 +89,13 @@ export function Navbar({
         <nav className="flex items-center gap-3">
           {user ? (
             <>
-              {user.role === "admin" && (
+              {role === "admin" && (
                 <Button variant="outline" onClick={() => navigate("/admin")}>
                   Admin Panel
                 </Button>
               )}
 
-              {user.role !== "admin" && (
+              {role !== "admin" && (
                 <>
                   <Button
                     variant="ghost"

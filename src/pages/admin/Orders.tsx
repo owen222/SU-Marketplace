@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ArrowLeft } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
+import { useEffect } from "react";
+import { useAuth } from "@/auth/AuthContext";
 
 // Types
 type Product = {
@@ -88,206 +90,153 @@ const statusBadge = (value?: string) => {
   return <Badge variant="outline" className={base}>{value || "Unknown"}</Badge>;
 };
 
-const currency = (n: number | null | undefined) =>
-  typeof n === "number" ? n.toFixed(2) : "0.00";
-
-// Order Detail Drawer
-const OrderDrawerTrigger = ({ orderId }: { orderId: number }) => (
+// Drawer
+const OrderDrawer = ({ order }: { order: NestedOrder }) => (
   <Sheet>
     <SheetTrigger asChild>
       <Button size="sm" variant="outline">
         View
       </Button>
     </SheetTrigger>
-    {/* <OrderSheet orderId={orderId} /> */}
+    <SheetContent className="w-full sm:max-w-xl overflow-y-auto">
+      <SheetHeader>
+        <SheetTitle>Order #{order.id}</SheetTitle>
+      </SheetHeader>
+      <div className="p-4 space-y-6">
+        <div className="grid grid-cols-2 gap-4">
+          <div className="rounded-lg border p-3">
+            <div className="text-sm font-medium mb-1">Payment</div>
+            <div className="text-sm">Status: {order.payment?.status ?? "Pending"}</div>
+            <div className="text-xs text-muted-foreground">
+              Amount: ${Number(order.payment?.amount ?? 0).toFixed(2)}
+            </div>
+          </div>
+          <div className="rounded-lg border p-3">
+            <div className="text-sm font-medium mb-1">Shipment</div>
+            <div className="text-sm">Status: {order.shipment?.status ?? "Pending"}</div>
+            <div className="text-xs text-muted-foreground">
+              {order.shipment?.carrier
+                ? `Carrier: ${order.shipment.carrier}`
+                : "—"}
+              {order.shipment?.tracking_no
+                ? ` · TN: ${order.shipment.tracking_no}`
+                : ""}
+            </div>
+          </div>
+        </div>
+
+        {order.address && (
+          <div className="rounded-lg border p-3">
+            <div className="text-sm font-medium mb-1">Shipping Address</div>
+            <div className="text-sm">
+              {order.address.line1}
+              {order.address.line2 && `, ${order.address.line2}`} <br />
+              {order.address.city}, {order.address.state} {order.address.postal_code}
+            </div>
+          </div>
+        )}
+
+        <div>
+          <div className="text-sm font-medium mb-2">Items</div>
+          <div className="space-y-2">
+            {order.order_item?.map((it, idx) => (
+              <div key={idx} className="flex items-center justify-between rounded-md border p-2">
+                <div className="flex items-center gap-3">
+                  {it.product?.image_url && (
+                    <img
+                      src={it.product.image_url}
+                      alt={it.product.title}
+                      className="h-10 w-10 rounded object-cover"
+                    />
+                  )}
+                  <div>
+                    <div className="text-sm">{it.product?.title ?? "Product"}</div>
+                    <div className="text-xs text-muted-foreground">Qty: {it.qty}</div>
+                  </div>
+                </div>
+                <div className="text-sm">
+                  ${Number(it.unit_price ?? 0).toFixed(2)} × {it.qty} ={" "}
+                  <span className="font-medium">
+                    ${Number(it.line_total ?? it.qty * it.unit_price).toFixed(2)}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 text-right text-sm">
+            <span className="mr-2 text-muted-foreground">Order Total:</span>
+            <span className="font-semibold">
+              ${Number(order.total_amount ?? 0).toFixed(2)}
+            </span>
+          </div>
+        </div>
+      </div>
+    </SheetContent>
   </Sheet>
 );
-
-// const OrderSheet = ({ orderId }: { orderId: number }) => {
-//   const { data: order, isLoading } = useQuery<Order>({
-//     queryKey: ["admin-order-detail", orderId],
-//     queryFn: async () => {
-//       const { data, error } = await supabase
-//         .from("order")
-//         .select(
-//           `
-//           *,
-//           user:users(user_id)(email),
-//           payment(*),
-//           shipment(*),
-//           address(*),
-//           order_item(
-//             qty,
-//             unit_price,
-//             line_total,
-//             product:product(name, image_url)
-//           )
-//         `
-//         )
-//         .eq("id", orderId)
-//         .maybeSingle();
-
-//       if (error) throw error;
-//       if (!data) return null;
-
-//       return (order || []) as Order;
-//     },
-//   });
-
-//   return (
-//     <SheetContent className="w-full sm:max-w-xl overflow-y-auto">
-//       <SheetHeader>
-//         <SheetTitle>Order #{orderId}</SheetTitle>
-//       </SheetHeader>
-
-//       {isLoading ? (
-//         <div className="p-4">Loading...</div>
-//       ) : (
-//         <div className="p-4 space-y-6">
-//           {/* Payment & Shipment */}
-//           <div className="grid grid-cols-2 gap-4">
-//             <div className="rounded-lg border p-3">
-//               <div className="text-sm font-medium mb-1">Payment</div>
-//               <div className="text-sm">
-//                 Status: {order?.payment?.status ?? "Pending"}
-//               </div>
-//               <div className="text-xs text-muted-foreground">
-//                 Amount: ${Number(order?.payment?.amount ?? 0).toFixed(2)}
-//               </div>
-//               {order?.payment?.paid_at && (
-//                 <div className="text-xs text-muted-foreground">
-//                   Paid At: {new Date(order.payment.paid_at).toLocaleString()}
-//                 </div>
-//               )}
-//             </div>
-
-//             <div className="rounded-lg border p-3">
-//               <div className="text-sm font-medium mb-1">Shipment</div>
-//               <div className="text-sm">
-//                 Status: {order?.shipment?.status ?? "Pending"}
-//               </div>
-//               <div className="text-xs text-muted-foreground">
-//                 {order?.shipment?.carrier
-//                   ? `Carrier: ${order.shipment.carrier}`
-//                   : "—"}
-//                 {order?.shipment?.tracking_no
-//                   ? ` · TN: ${order.shipment.tracking_no}`
-//                   : ""}
-//               </div>
-//             </div>
-//           </div>
-
-//           {/* Shipping Address */}
-//           {order?.address && (
-//             <div className="rounded-lg border p-3 mb-4">
-//               <div className="text-sm font-medium mb-1">Shipping Address</div>
-//               <div className="text-sm">
-//                 {order.address.line1} {order.address.line2 && `, ${order.address.line2}`} <br />
-//                 {order.address.city}, {order.address.state} {order.address.zip} <br />
-//                 {order.address.country}
-//               </div>
-//             </div>
-//           )}
-
-//           {/* Line Items */}
-//           <div>
-//             <div className="text-sm font-medium mb-2">Items</div>
-//             <div className="space-y-2">
-//               {order?.order_item?.map((it, idx) => (
-//                 <div
-//                   key={idx}
-//                   className="flex items-center justify-between rounded-md border p-2"
-//                 >
-//                   <div className="flex items-center gap-3">
-//                     {it.product?.image_url && (
-//                       <img
-//                         src={it.product.image_url}
-//                         alt={it.product.name}
-//                         className="h-10 w-10 rounded object-cover"
-//                       />
-//                     )}
-//                     <div>
-//                       <div className="text-sm">{it.product?.name ?? "Product"}</div>
-//                       <div className="text-xs text-muted-foreground">
-//                         Qty: {it.qty}
-//                       </div>
-//                     </div>
-//                   </div>
-//                   <div className="text-sm">
-//                     ${Number(it.unit_price ?? 0).toFixed(2)} × {it.qty} ={" "}
-//                     <span className="font-medium">
-//                       ${Number(it.line_total ?? it.qty * it.unit_price).toFixed(2)}
-//                     </span>
-//                   </div>
-//                 </div>
-//               ))}
-//             </div>
-
-//             <div className="mt-4 text-right text-sm">
-//               <span className="mr-2 text-muted-foreground">Order Total:</span>
-//               <span className="font-semibold">
-//                 ${Number(order?.total_amount ?? 0).toFixed(2)}
-//               </span>
-//             </div>
-//           </div>
-//         </div>
-//       )}
-//     </SheetContent>
-//   );
-// };
 
 // Main Orders Page
 const AdminOrders = () => {
   const navigate = useNavigate();
+  const { user, role } = useAuth();
 
-  const { data: adminOrders } = useQuery<NestedOrder[]>({
+  useEffect(() => {
+    if (!user) {
+      navigate("/login");
+    } else if (role !== "admin") {
+      navigate("/");
+    }
+  }, [user, role, navigate]);
+
+  const { data: adminOrders, isLoading, isError, error } = useQuery<NestedOrder[]>({
     queryKey: ["admin-orders"],
     queryFn: async () => {
-      const { data: orders } = await supabase
+      const { data, error } = await supabase
         .from("order")
-        .select("id, user_id, status, total_amount, address_id");
-      
-      if (!orders) return [];
+        .select(`
+          id,
+          user_id,
+          status,
+          total_amount,
+          address_id,
+          address (
+            id, user_id, label, line1, line2, city, state, postal_code
+          ),
+          payment (
+            id, order_id, amount, status
+          ),
+          shipment (
+            id, order_id, carrier, tracking_no, status
+          ),
+          order_item (
+            id, order_id, product_id, qty, unit_price, line_total,
+            product (
+              id, title, description, price, stock, image_url
+            )
+          )
+        `);
 
-      const result = await Promise.all(orders.map(async (order) => {
-        const { data: address } = await supabase
-          .from("address")
-          .select("id, user_id, label, line1, line2, city, state, postal_code")
-          .eq("id", order.address_id)
-          .single();
-
-        const { data: payment } = await supabase
-          .from("payment")
-          .select("id, order_id, amount, status")
-          .eq("order_id", order.id)
-          .single();
-        
-        const { data: shipment } = await supabase
-          .from("shipment")
-          .select("id, order_id, carrier, tracking_no, status")
-          .eq("order_id", order.id)
-          .single();
-
-        const { data: orderItems } = await supabase
-          .from("order_item")
-          .select("id, order_id, product_id, qty, unit_price, line_total, product(id, title, description, price, stock, image_url)")
-          .eq("order_id", order.id);
-
-        return {
-          ...order,
-          address: address,
-          payment: payment,
-          shipment: shipment,
-          order_item: orderItems?.map(item => ({
-            ...item,
-            product: item.product,
-          })) || [],
-        };
-      }));
-
-      return result;
-    }
+      if (error) throw error;
+      return data as NestedOrder[];
+    },
+    enabled: !!role && role === "admin",
   });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p>Loading orders...</p>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-red-500">
+        Error loading orders: {(error as Error).message}
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -300,70 +249,87 @@ const AdminOrders = () => {
 
         <h1 className="text-3xl font-bold mb-8">Orders Management</h1>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>All Orders</CardTitle>
+        <Card className="shadow-sm border">
+          <CardHeader className="flex flex-row items-center justify-between pb-4">
+            <div>
+              <CardTitle className="text-xl font-semibold">All Orders</CardTitle>
+              <p className="text-sm text-muted-foreground">
+                Manage customer orders, payments, and shipments
+              </p>
+            </div>
+            <Button variant="outline" onClick={() => navigate("/admin/orders")}>
+              + New Order
+            </Button>
           </CardHeader>
-          <CardContent>
+
+          <CardContent className="overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Order ID</TableHead>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Items</TableHead>
+                <TableRow className="border-b">
+                  <TableHead className="w-[120px]">Order ID</TableHead>
+                  <TableHead className="min-w-[160px]">Customer</TableHead>
+                  <TableHead className="min-w-[180px]">Items</TableHead>
                   <TableHead>Total</TableHead>
                   <TableHead>Payment</TableHead>
                   <TableHead>Shipment</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead></TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
+
               <TableBody>
-                {orders?.map((order) => {
-                  const itemCount = order.order_item?.reduce((s, i) => s + (i.qty ?? 0), 0) ?? 0;
-                  const preview = (order.order_item ?? [])
-                    .slice(0, 2)
-                    .map((i) => i.product?.name || "Item")
-                    .join(", ");
-                  const more = Math.max((order.order_item?.length ?? 0) - 2, 0);
+                {adminOrders?.length ? (
+                  adminOrders.map((order) => {
+                    const itemCount =
+                      order.order_item?.reduce((sum, i) => sum + (i.qty ?? 0), 0) ?? 0;
+                    const preview = (order.order_item ?? [])
+                      .slice(0, 2)
+                      .map((i) => i.product?.title || "Item")
+                      .join(", ");
+                    const more = Math.max((order.order_item?.length ?? 0) - 2, 0);
 
-                  const paymentStatus = order.payment?.status ?? "Pending";
-                  const shipmentStatus = order.shipment?.status ?? "Pending";
+                    const paymentStatus = order.payment?.status ?? "Pending";
+                    const shipmentStatus = order.shipment?.status ?? "Pending";
 
-                  return (
-                    <TableRow key={order.id}>
-                      <TableCell className="font-mono">
-                        {String(order.id).slice(0, 8)}
-                      </TableCell>
-                      <TableCell>
-                        <div>{order.user?.email ?? "N/A"}</div>
-                        {order.address && (
-                          <div className="text-xs text-muted-foreground">
-                            {order.address.line1}, {order.address.city}
+                    return (
+                      <TableRow key={order.id} className="hover:bg-muted/40 transition-colors">
+                        <TableCell className="font-mono text-sm">
+                          #{String(order.id).slice(0, 8)}
+                        </TableCell>
+                        <TableCell>
+                          <div className="font-medium">{order.user_id ?? "N/A"}</div>
+                          {order.address && (
+                            <div className="text-xs text-muted-foreground truncate max-w-[180px]">
+                              {order.address.line1}, {order.address.city}
+                            </div>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <div className="text-sm font-medium">
+                            {itemCount} item{itemCount !== 1 ? "s" : ""}
                           </div>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <div className="text-sm">
-                          {itemCount} item{itemCount !== 1 ? "s" : ""}
-                        </div>
-                        <div className="text-xs text-muted-foreground">
-                          {preview}
-                          {more > 0 ? ` +${more} more` : ""}
-                        </div>
-                      </TableCell>
-                      <TableCell>${currency(order.total_amount)}</TableCell>
-                      <TableCell>{statusBadge(paymentStatus)}</TableCell>
-                      <TableCell>{statusBadge(shipmentStatus)}</TableCell>
-                      <TableCell>
-                        {new Date(order.created_at).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <OrderDrawerTrigger orderId={order.id} />
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
+                          <div className="text-xs text-muted-foreground truncate max-w-[180px]">
+                            {preview}
+                            {more > 0 ? ` +${more} more` : ""}
+                          </div>
+                        </TableCell>
+                        <TableCell className="font-medium">
+                          ${Number(order.total_amount).toFixed(2)}
+                        </TableCell>
+                        <TableCell>{statusBadge(paymentStatus)}</TableCell>
+                        <TableCell>{statusBadge(shipmentStatus)}</TableCell>
+                        <TableCell className="text-right">
+                          <OrderDrawer order={order} />
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
+                      No orders found.
+                    </TableCell>
+                  </TableRow>
+                )}
               </TableBody>
             </Table>
           </CardContent>

@@ -1,111 +1,115 @@
--- =============================================================
--- SEED SCRIPT
--- Inserts dummy categories, products, carts, orders, shipments, and payments
--- =============================================================
-
--- Sync sequences to avoid duplicate key errors
-SELECT setval('category_id_seq', COALESCE((SELECT MAX(id) FROM category), 1));
-SELECT setval('product_id_seq', COALESCE((SELECT MAX(id) FROM product), 1));
-
--- Insert categories if they don't already exist
+-- Additional Categories
 INSERT INTO category (name, parent_id)
 SELECT name, NULL FROM (
   VALUES
-    ('Electronics'),
-    ('Notes'),
-    ('Software'),
-    ('Lab Equipment'),
-    ('Art Supplies'),
-    ('Furniture'),
-    ('Clothing'),
-    ('Miscellaneous'),
-    ('Accessories'),
-    ('Digital Tools')
+    ('Books'),
+    ('Stationery'),
+    ('Gadgets'),
+    ('Clothing Accessories'),
+    ('Lab Instruments'),
+    ('Furniture Accessories'),
+    ('Software Tools'),
+    ('Digital Devices'),
+    ('Art Materials'),
+    ('Misc Tools')
 ) AS new_categories(name)
 WHERE NOT EXISTS (
   SELECT 1 FROM category c WHERE c.name = new_categories.name
 );
 
--- Insert products if they don't already exist
+-- Additional Products
 INSERT INTO product (title, description, price, stock, image_url, created_at)
 SELECT title, description, price, stock, image_url, NOW()
 FROM (
   VALUES
-    ('Calculus Made Easy', 'Used textbook in good condition, covers differential and integral calculus.', 25.00, 5, 'https://placehold.co/300x300?text=Calculus+Book'),
-    ('Physics for Scientists', 'Comprehensive physics textbook, slightly worn edges.', 30.00, 3, 'https://placehold.co/300x300?text=Physics+Book'),
-    ('Organic Chemistry Notes', 'Handwritten notes with key exam summaries.', 10.00, 10, 'https://placehold.co/300x300?text=Chemistry+Notes'),
-    ('Laptop HP Pavilion', 'Used laptop, 8GB RAM, 256GB SSD, perfect for study use.', 250.00, 2, 'https://placehold.co/300x300?text=HP+Laptop'),
-    ('Scientific Calculator', 'Casio FX-991EX, barely used, excellent condition.', 20.00, 4, 'https://placehold.co/300x300?text=Calculator'),
-    ('Introduction to Programming', 'Textbook for beginner programmers.', 22.00, 6, 'https://placehold.co/300x300?text=Programming+Book'),
-    ('Arduino Starter Kit', 'Electronics kit for student projects.', 45.00, 3, 'https://placehold.co/300x300?text=Arduino'),
-    ('Sketchbook Set', 'Art sketchbook and pencils, ideal for design students.', 15.00, 7, 'https://placehold.co/300x300?text=Sketchbook'),
-    ('Desk Lamp', 'Small LED lamp, perfect for study desks.', 12.00, 5, 'https://placehold.co/300x300?text=Lamp'),
-    ('Used Office Chair', 'Comfortable chair, minor wear, adjustable height.', 40.00, 2, 'https://placehold.co/300x300?text=Chair'),
-    ('Math Notes - Year 2', 'Typed notes covering calculus and algebra.', 8.00, 8, 'https://placehold.co/300x300?text=Math+Notes'),
-    ('Second-hand iPad', 'iPad for note-taking and study use, good battery life.', 180.00, 1, 'https://placehold.co/300x300?text=iPad'),
-    ('Circuit Board Kit', 'For electrical engineering students, includes components.', 28.00, 5, 'https://placehold.co/300x300?text=Circuit+Kit'),
-    ('Economics Essentials', 'Macroeconomics textbook with minimal markings.', 25.00, 4, 'https://placehold.co/300x300?text=Economics'),
-    ('Stylus Pen', 'Digital stylus compatible with tablets.', 15.00, 6, 'https://placehold.co/300x300?text=Stylus'),
-    ('Data Structures Notes', 'Concise handwritten notes for CS students.', 9.00, 10, 'https://placehold.co/300x300?text=CS+Notes'),
-    ('Microscope', 'Basic optical microscope for biology studies.', 75.00, 1, 'https://placehold.co/300x300?text=Microscope'),
-    ('Whiteboard Set', 'Portable whiteboard with markers and eraser.', 18.00, 3, 'https://placehold.co/300x300?text=Whiteboard'),
-    ('USB Flash Drive 64GB', 'Brand new USB for storing assignments and notes.', 12.00, 12, 'https://placehold.co/300x300?text=USB'),
-    ('Statistical Analysis Software License', 'Student edition license for analysis tools.', 35.00, 5, 'https://placehold.co/300x300?text=Software')
+    ('Algebra Made Simple', 'Comprehensive guide to algebra', 20.00, 5, 'https://placehold.co/300x300?text=Algebra'),
+    ('Chemistry Lab Kit', 'Basic kit for chemistry experiments', 50.00, 3, 'https://placehold.co/300x300?text=ChemKit'),
+    ('Watercolor Set', 'Art watercolor set with brushes', 15.00, 10, 'https://placehold.co/300x300?text=Watercolor'),
+    ('USB Hub 4-Port', 'Convenient USB hub for devices', 12.00, 6, 'https://placehold.co/300x300?text=USBHub'),
+    ('Notebook A4', '100-page ruled notebook', 3.00, 20, 'https://placehold.co/300x300?text=Notebook'),
+    ('Graphing Calculator', 'Advanced graphing calculator', 35.00, 4, 'https://placehold.co/300x300?text=GraphCalc'),
+    ('Mechanical Pencil Set', 'Set of 5 pencils', 7.00, 15, 'https://placehold.co/300x300?text=Pencils'),
+    ('Laptop Stand', 'Adjustable laptop stand', 25.00, 5, 'https://placehold.co/300x300?text=LaptopStand'),
+    ('Study Lamp', 'LED lamp for desk', 18.00, 6, 'https://placehold.co/300x300?text=StudyLamp'),
+    ('Sticky Notes Pack', 'Pack of sticky notes', 5.00, 25, 'https://placehold.co/300x300?text=StickyNotes'),
+    ('Economics Workbook', 'Workbook with exercises', 20.00, 8, 'https://placehold.co/300x300?text=EconWB'),
+    ('Python Programming Guide', 'Beginner Python guide', 22.00, 7, 'https://placehold.co/300x300?text=Python'),
+    ('Arduino Sensor Kit', 'Electronics kit for sensors', 40.00, 3, 'https://placehold.co/300x300?text=ArduinoSensors'),
+    ('Desk Organizer', 'Keep your desk tidy', 12.00, 10, 'https://placehold.co/300x300?text=Organizer'),
+    ('iPad Case', 'Protective case for iPad', 15.00, 5, 'https://placehold.co/300x300?text=iPadCase'),
+    ('Chemistry Notes', 'Concise notes for chemistry', 10.00, 12, 'https://placehold.co/300x300?text=ChemNotes'),
+    ('Physics Lab Manual', 'Manual for physics experiments', 18.00, 6, 'https://placehold.co/300x300?text=PhysicsManual'),
+    ('Whiteboard Markers', 'Set of 4 markers', 5.00, 15, 'https://placehold.co/300x300?text=Markers'),
+    ('USB Drive 128GB', 'Storage drive', 20.00, 8, 'https://placehold.co/300x300?text=USB128'),
+    ('Statistical Software', 'Student edition license', 35.00, 5, 'https://placehold.co/300x300?text=StatsSoftware')
 ) AS new_products(title, description, price, stock, image_url)
 WHERE NOT EXISTS (
   SELECT 1 FROM product p WHERE p.title = new_products.title
 );
 
--- Insert addresses for users if they don't exist
+-- Additional Addresses
 INSERT INTO address (user_id, label, line1, city, state, postal_code, is_default)
 SELECT * FROM (VALUES
-  (1, 'Home', '12 Student Ave', 'Springfield', 'CA', '90001', TRUE),
-  (2, 'Campus', '45 College St', 'Riverside', 'CA', '92507', TRUE),
-  (4, 'Dorm', '23 University Rd', 'Irvine', 'CA', '92612', TRUE)
+  ('3111ffaf-1d69-476d-bbd5-41b9f9ca70f2'::UUID, 'Home', '12 Student Ave', 'Springfield', 'SG', '90001', TRUE),
+  ('47a232d4-edc7-4d1b-a050-7a6d49ef5bfe'::UUID, 'Campus', '45 blank St', 'Riverside', 'SG', '92507', TRUE),
+  ('56e20c56-c742-4ce2-8ae3-391713cabd78'::UUID, 'Dorm', '23 high Rd', 'Irvine', 'SG', '92612', TRUE)
 ) AS new_addr(user_id, label, line1, city, state, postal_code, is_default)
 WHERE NOT EXISTS (
-  SELECT 1 FROM address a WHERE a.user_id = new_addr.user_id AND a.label = new_addr.label
+  SELECT 1 FROM address a 
+  WHERE a.user_id = new_addr.user_id  -- No need to cast here, as it's already UUID
+  AND a.label = new_addr.label
 );
 
--- Create carts for users if not existing
-INSERT INTO cart (user_id, created_at)
-SELECT u.id, NOW()
-FROM (VALUES (1), (2), (4)) AS u(id)
-WHERE NOT EXISTS (SELECT 1 FROM cart c WHERE c.user_id = u.id);
+-- Additional Orders (15 orders randomly distributed among users)
+DO $$
+DECLARE
+  user_ids UUID[] := ARRAY[
+    '3111ffaf-1d69-476d-bbd5-41b9f9ca70f2'::UUID,
+    '47a232d4-edc7-4d1b-a050-7a6d49ef5bfe'::UUID,
+    '56e20c56-c742-4ce2-8ae3-391713cabd78'::UUID
+  ];
+  i INT;
+  order_user UUID;
+  order_addr INT;
+  product_ids INT[];
+  prod_id INT;
+  order_id INT;
+BEGIN
+  FOR i IN 1..15 LOOP
+    order_user := user_ids[ceil(random()*array_length(user_ids,1))];
+    SELECT id INTO order_addr FROM address WHERE user_id = order_user LIMIT 1;
 
--- Add 2 random products to each user’s cart if no cart items exist
-INSERT INTO cart_item (cart_id, product_id, qty, unit_price)
-SELECT c.id, p.id, 1, p.price
-FROM cart c
-JOIN LATERAL (
-  SELECT id, price FROM product ORDER BY RANDOM() LIMIT 2
-) p ON TRUE
-WHERE c.user_id IN (1, 2, 4)
-  AND NOT EXISTS (
-    SELECT 1 FROM cart_item ci WHERE ci.cart_id = c.id
-  );
+    -- Insert order if not exists (simplified check)
+    INSERT INTO "order"(user_id, placed_at, status, total_amount, address_id)
+    SELECT order_user, NOW(), 'pending', 0, order_addr
+    WHERE NOT EXISTS (
+      SELECT 1 FROM "order" o WHERE o.user_id = order_user AND o.placed_at >= NOW() - INTERVAL '1 day'
+    )
+    RETURNING id INTO order_id;
 
--- Create orders for users if not existing
-INSERT INTO "order" (user_id, placed_at, status, total_amount, address_id)
-SELECT a.user_id, NOW(), 'pending', 100.00, a.id
-FROM address a
-WHERE a.user_id IN (1, 2, 4)
-  AND NOT EXISTS (
-    SELECT 1 FROM "order" o WHERE o.user_id = a.user_id
-  );
+    IF order_id IS NOT NULL THEN
+      -- Pick 1-3 random products for order
+      SELECT array_agg(id) INTO product_ids FROM (
+        SELECT id FROM product ORDER BY RANDOM() LIMIT (1 + floor(random()*3)::int)
+      ) t;
 
--- Create shipments for orders if not existing
-INSERT INTO shipment (order_id, carrier, tracking_no, status, created_at)
-SELECT o.id, 'UPS', CONCAT('TRACK', o.id), 'in transit', NOW()
-FROM "order" o
-WHERE NOT EXISTS (
-  SELECT 1 FROM shipment s WHERE s.order_id = o.id
-);
+      FOREACH prod_id IN ARRAY product_ids LOOP
+        INSERT INTO order_item(order_id, product_id, qty, unit_price)
+        SELECT order_id, prod_id, 1, (SELECT price FROM product WHERE id=prod_id);
+      END LOOP;
 
--- Create payments for orders if not existing
-INSERT INTO payment (order_id, amount, status, paid_at)
-SELECT o.id, 100.00, 'paid', NOW()
-FROM "order" o
-WHERE NOT EXISTS (
-  SELECT 1 FROM payment p WHERE p.order_id = o.id
-);
+      -- Update total_amount
+      UPDATE "order"
+      SET total_amount = (SELECT COALESCE(SUM(qty*unit_price),0) FROM order_item)
+      WHERE id = order_id;
+
+      -- Create shipment
+      INSERT INTO shipment(order_id, carrier, tracking_no, status, created_at)
+      VALUES(order_id, 'FedEx', CONCAT('TRACK', order_id), 'in transit', NOW());
+
+      -- Create payment
+      INSERT INTO payment(order_id, amount, status, paid_at)
+      VALUES(order_id, (SELECT total_amount FROM "order" WHERE id=order_id), 'paid', NOW());
+    END IF;
+  END LOOP;
+END$$;

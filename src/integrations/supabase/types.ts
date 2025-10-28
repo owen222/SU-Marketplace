@@ -49,7 +49,7 @@ export type Database = {
           line2: string | null
           postal_code: string
           state: string | null
-          user_id: number
+          user_id: string
         }
         Insert: {
           city: string
@@ -60,7 +60,7 @@ export type Database = {
           line2?: string | null
           postal_code: string
           state?: string | null
-          user_id: number
+          user_id: string
         }
         Update: {
           city?: string
@@ -71,7 +71,7 @@ export type Database = {
           line2?: string | null
           postal_code?: string
           state?: string | null
-          user_id?: number
+          user_id?: string
         }
         Relationships: [
           {
@@ -87,17 +87,17 @@ export type Database = {
         Row: {
           created_at: string
           id: number
-          user_id: number
+          user_id: string
         }
         Insert: {
           created_at?: string
           id?: number
-          user_id: number
+          user_id: string
         }
         Update: {
           created_at?: string
           id?: number
-          user_id?: number
+          user_id?: string
         }
         Relationships: [
           {
@@ -150,16 +150,19 @@ export type Database = {
       }
       category: {
         Row: {
+          description: string | null
           id: number
           name: string
           parent_id: number | null
         }
         Insert: {
+          description?: string | null
           id?: number
           name: string
           parent_id?: number | null
         }
         Update: {
+          description?: string | null
           id?: number
           name?: string
           parent_id?: number | null
@@ -181,7 +184,7 @@ export type Database = {
           placed_at: string
           status: string
           total_amount: number
-          user_id: number
+          user_id: string
         }
         Insert: {
           address_id: number
@@ -189,7 +192,7 @@ export type Database = {
           placed_at?: string
           status?: string
           total_amount: number
-          user_id: number
+          user_id: string
         }
         Update: {
           address_id?: number
@@ -197,7 +200,7 @@ export type Database = {
           placed_at?: string
           status?: string
           total_amount?: number
-          user_id?: number
+          user_id?: string
         }
         Relationships: [
           {
@@ -295,6 +298,7 @@ export type Database = {
           created_at: string
           description: string | null
           id: number
+          image_url: string | null
           price: number
           stock: number
           title: string
@@ -303,6 +307,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: number
+          image_url?: string | null
           price: number
           stock?: number
           title: string
@@ -311,6 +316,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: number
+          image_url?: string | null
           price?: number
           stock?: number
           title?: string
@@ -352,31 +358,34 @@ export type Database = {
           faculty: string | null
           full_name: string
           id: number
+          phone: string | null
           university: string | null
-          user_id: number
+          user_id: string
           year: number | null
         }
         Insert: {
           faculty?: string | null
           full_name: string
           id?: number
+          phone?: string | null
           university?: string | null
-          user_id: number
+          user_id: string
           year?: number | null
         }
         Update: {
           faculty?: string | null
           full_name?: string
           id?: number
+          phone?: string | null
           university?: string | null
-          user_id?: number
+          user_id?: string
           year?: number | null
         }
         Relationships: [
           {
             foreignKeyName: "profile_user_id_fkey"
             columns: ["user_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "user"
             referencedColumns: ["id"]
           },
@@ -423,23 +432,17 @@ export type Database = {
       user: {
         Row: {
           created_at: string
-          email: string
-          id: number
-          password_hash: string
+          id: string
           role: string
         }
         Insert: {
           created_at?: string
-          email: string
-          id?: number
-          password_hash: string
+          id: string
           role: string
         }
         Update: {
           created_at?: string
-          email?: string
-          id?: number
-          password_hash?: string
+          id?: string
           role?: string
         }
         Relationships: []
@@ -449,15 +452,35 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      current_user_owns_cart:
+        | {
+            Args: { p_cart_id: number }
+            Returns: {
+              error: true
+            } & "Could not choose the best candidate function between: public.current_user_owns_cart(p_cart_id => int8), public.current_user_owns_cart(p_cart_id => int4). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+          }
+        | {
+            Args: { p_cart_id: number }
+            Returns: {
+              error: true
+            } & "Could not choose the best candidate function between: public.current_user_owns_cart(p_cart_id => int8), public.current_user_owns_cart(p_cart_id => int4). Try renaming the parameters or the function itself in the database so function overloading can be resolved"
+          }
+      did_you_mean: {
+        Args: { max_suggestions?: number; q: string; threshold?: number }
+        Returns: {
+          sim: number
+          suggestion: string
+        }[]
+      }
+      get_current_user_id: { Args: never; Returns: number }
+      get_my_user_id: { Args: never; Returns: number }
+      get_user_bigint_id: { Args: never; Returns: number }
+      is_users_cart_item: { Args: { item_id: number }; Returns: boolean }
+      place_full_order: { Args: { p_address_id: number }; Returns: number }
+      show_limit: { Args: never; Returns: number }
+      show_trgm: { Args: { "": string }; Returns: string[] }
       sign_up_user: {
-        Args:
-          | {
-              p_email: string
-              p_full_name: string
-              p_password: string
-              p_role?: string
-            }
-          | { p_email: string; p_password: string; p_role?: string }
+        Args: { p_email: string; p_password: string; p_role?: string }
         Returns: {
           created_at: string
           email: string
@@ -465,14 +488,7 @@ export type Database = {
           role: string
         }[]
       }
-      verify_user: {
-        Args: { p_email: string; p_password: string }
-        Returns: {
-          email: string
-          id: number
-          role: string
-        }[]
-      }
+      unaccent: { Args: { "": string }; Returns: string }
     }
     Enums: {
       user_role: "buyer" | "admin"

@@ -31,13 +31,13 @@ const AdminProducts = () => {
     image_url: "",
   });
 
-  const { user } = useAuth();
+  const { user, role } = useAuth();
 
   // Redirect non-admin users
   useEffect(() => {
     if (!user) {
       navigate("/login");
-    } else if (user.role !== "admin") {
+    } else if (role !== "admin") {
       navigate("/");
     }
   }, [user, navigate]);
@@ -56,7 +56,7 @@ const AdminProducts = () => {
       }
       return data || [];
     },
-    enabled: user?.role === "admin",
+    enabled: role === "admin",
   });
 
   // Fetch categories

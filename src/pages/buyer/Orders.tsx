@@ -2,85 +2,375 @@ import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { ArrowLeft, CreditCard } from "lucide-react"; // 1. Added CreditCard
+import { Navbar } from "@/components/Navbar";
 import { useEffect } from "react";
 import { useAuth } from "@/auth/AuthContext";
 
+// Types
+type Product = {
+  id: number;
+  title: string;
+  description?: string | null;
+  price: number;
+  stock: number;
+  image_url?: string | null;
+};
+
+type Address = {
+  id: number;
+  user_id: string;
+  label?: string | null;
+  line1: string;
+  line2?: string | null;
+  city: string;
+  state?: string | null;
+  postal_code: string;
+};
+
+type Shipment = {
+  id: number;
+  order_id: number;
+  carrier?: string | null;
+  tracking_no?: string | null;
+  status: string;
+};
+
+type OrderItem = {
+  id: number;
+  order_id: number;
+  product_id: number;
+  qty: number;
+  unit_price: number;
+  line_total: number;
+};
+
+type Payment = {
+  id: number;
+  order_id: number;
+  amount: number;
+  status: string;
+};
+
+type Order = {
+  id: number;
+  user_id: string;
+  status: string;
+  total_amount: number;
+  address_id: number;
+  placed_at: string; // Changed from created_at
+};
+
+type NestedOrder = Order & {
+  payment?: Payment;
+  shipment?: Shipment;
+  address?: Address;
+  order_item?: (OrderItem & {
+    product?: Product;
+  })[];
+};
+
+// Helpers
+const statusBadge = (value?: string) => {
+  const v = (value || "unknown").toLowerCase();
+  const base = "capitalize";
+
+  if (["paid", "succeeded", "completed", "delivered", "shipped"].includes(v)) {
+    return <Badge className={base}>{value}</Badge>;
+  }
+  if (["pending", "processing", "in transit"].includes(v)) {
+    return <Badge variant="secondary" className={base}>{value}</Badge>;
+  }
+  if (["failed", "refunded", "cancelled", "returned"].includes(v)) {
+    return <Badge variant="destructive" className={base}>{value}</Badge>;
+  }
+  return <Badge variant="outline" className={base}>{value || "Unknown"}</Badge>;
+};
+
+// Drawer (Copied directly from AdminOrders)
+const OrderDrawer = ({ order }: { order: NestedOrder }) => (
+  <Sheet>
+    <SheetTrigger asChild>
+      <Button size="sm" variant="outline">
+        View
+      </Button>
+    </SheetTrigger>
+    <SheetContent className="w-full sm:max-w-xl overflow-y-auto">
+      <SheetHeader>
+        <SheetTitle>Order #{order.id}</SheetTitle>
+      </SheetHeader>
+      <div className="p-4 space-y-6">
+        <div className="grid grid-cols-2 gap-4">
+          <div className="rounded-lg border p-3">
+            <div className="text-sm font-medium mb-1">Payment</div>
+            <div className="text-sm">Status: {order.payment?.status ?? "Pending"}</div>
+            <div className="text-xs text-muted-foreground">
+              Amount: ${Number(order.payment?.amount ?? 0).toFixed(2)}
+            </div>
+          </div>
+          <div className="rounded-lg border p-3">
+            <div className="text-sm font-medium mb-1">Shipment</div>
+            <div className="text-sm">Status: {order.shipment?.status ?? "Pending"}</div>
+            <div className="text-xs text-muted-foreground">
+              {order.shipment?.carrier
+                ? `Carrier: ${order.shipment.carrier}`
+                : "—"}
+              {order.shipment?.tracking_no
+                ? ` · TN: ${order.shipment.tracking_no}`
+                : ""}
+            </div>
+          </div>
+        </div>
+
+        {order.address && (
+          <div className="rounded-lg border p-3">
+            <div className="text-sm font-medium mb-1">Shipping Address</div>
+            <div className="text-sm">
+              {order.address.line1}
+              {order.address.line2 && `, ${order.address.line2}`} <br />
+              {order.address.city}, {order.address.state} {order.address.postal_code}
+            </div>
+          </div>
+        )}
+
+        <div>
+          <div className="text-sm font-medium mb-2">Items</div>
+          <div className="space-y-2">
+            {order.order_item?.map((it, idx) => (
+              <div key={idx} className="flex items-center justify-between rounded-md border p-2">
+                <div className="flex items-center gap-3">
+                  {it.product?.image_url && (
+                    <img
+                      src={it.product.image_url}
+                      alt={it.product.title}
+                      className="h-10 w-10 rounded object-cover"
+                    />
+                  )}
+                  <div>
+                    <div className="text-sm">{it.product?.title ?? "Product"}</div>
+                    <div className="text-xs text-muted-foreground">Qty: {it.qty}</div>
+                  </div>
+                </div>
+                <div className="text-sm">
+                  ${Number(it.unit_price ?? 0).toFixed(2)} × {it.qty} ={" "}
+                  <span className="font-medium">
+                    ${Number(it.line_total ?? it.qty * it.unit_price).toFixed(2)}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 text-right text-sm">
+            <span className="mr-2 text-muted-foreground">Order Total:</span>
+            <span className="font-semibold">
+              ${Number(order.total_amount ?? 0).toFixed(2)}
+            </span>
+          </div>
+        </div>
+      </div>
+    </SheetContent>
+  </Sheet>
+);
+
+// Main User Orders Page -> Renamed to Orders
 const Orders = () => {
   const navigate = useNavigate();
+  const { user } = useAuth(); // Only need user, not role
 
-  const { user } = useAuth();
-
+  // Redirect to login if not authenticated
   useEffect(() => {
-    if (!user) navigate("/login");
+    if (!user) {
+      navigate("/login");
+    }
   }, [user, navigate]);
 
-  const { data: orders, isLoading } = useQuery({
-    queryKey: ["order", user!.id],
+  // 2. --- QUERY TO CHECK FOR UNPAID ORDER (Copied from Cart) ---
+  const { data: unpaidOrder } = useQuery({
+    queryKey: ["unpaidOrder", user?.id],
     queryFn: async () => {
+      if (!user) return null;
       const { data } = await supabase
         .from("order")
-        .select("*, address(*)")
-        .eq("user_id", user!.id)
-        .order("created_at", { ascending: false });
-      return data || [];
+        .select("id, payment!inner(status)")
+        .eq("user_id", user.id)
+        .eq("payment.status", "pending")
+        .order("placed_at", { ascending: false }) // Get most recent
+        .limit(1)
+        .maybeSingle(); // Get one or null
+      return data as { id: number, payment: { status: string } } | null;
     },
-    enabled: !!user,
+    enabled: !!user && !!user.id, // 4. Fixed enabled check
   });
 
-  if (isLoading) return <div className="p-8">Loading...</div>;
+
+  const { data: userOrders, isLoading, isError, error } = useQuery<NestedOrder[]>({
+    queryKey: ["user-orders", user?.id],
+    queryFn: async () => {
+      if (!user) return [];
+      
+      const { data, error } = await supabase
+        .from("order")
+        .select(`
+          id,
+          user_id,
+          status,
+          total_amount,
+          address_id,
+          placed_at, 
+          address (
+            id, user_id, label, line1, line2, city, state, postal_code
+          ),
+          payment (
+            id, order_id, amount, status
+          ),
+          shipment (
+            id, order_id, carrier, tracking_no, status
+          ),
+          order_item (
+            id, order_id, product_id, qty, unit_price, line_total,
+            product (
+              id, title, description, price, stock, image_url
+            )
+          )
+        `)
+        .eq("user_id", user.id)
+        .order("placed_at", { ascending: false });
+
+      if (error) throw error;
+      return data as NestedOrder[];
+    },
+    enabled: !!user && !!user.id, // 4. Fixed enabled check
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p>Loading your orders...</p>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-red-500">
+        Error loading orders: {(error as Error).message}
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-background p-8">
-      <div className="container mx-auto max-w-4xl">
-        <Button variant="ghost" onClick={() => navigate("/")} className="mb-8">
+    <div className="min-h-screen bg-background">
+      <Navbar showSearch={false} />
+      <div className="p-8 container mx-auto max-w-7xl">
+        <Button variant="ghost" onClick={() => navigate("/buyer/profile")} className="mb-8">
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Home
+          Back to Profile
         </Button>
 
         <h1 className="text-3xl font-bold mb-8">My Orders</h1>
 
-        {!orders || orders.length === 0 ? (
-          <Card className="p-8 text-center">
-            <p className="text-muted-foreground mb-4">You haven't placed any orders yet</p>
-            <Button onClick={() => navigate("/")}>Start Shopping</Button>
+        {/* 3. --- UNPAID ORDER ALERT (Copied from Cart) --- */}
+        {unpaidOrder && (
+          <Card className="mb-6 bg-yellow-50 border-yellow-300">
+            <div className="p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <p className="text-yellow-800 font-medium text-center sm:text-left">
+                You have an unpaid order (Order #{unpaidOrder.id}).
+              </p>
+              <Button
+                variant="default"
+                className="bg-yellow-600 hover:bg-yellow-700 w-full sm:w-auto"
+                onClick={() => navigate(`/buyer/orders/${unpaidOrder.id}`)}
+              >
+                <CreditCard className="mr-2 h-4 w-4" />
+                Pay For Order
+              </Button>
+            </div>
           </Card>
-        ) : (
-          <div className="space-y-4">
-            {orders.map((order) => (
-              <Card key={order.id} className="cursor-pointer hover:shadow-lg transition-shadow"
-                onClick={() => navigate(`/buyer/orders/${order.id}`)}>
-                <CardHeader>
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <CardTitle className="text-lg">Order #{order.id.slice(0, 8)}</CardTitle>
-                      <p className="text-sm text-muted-foreground">
-                        {new Date(order.created_at).toLocaleDateString()}
-                      </p>
-                    </div>
-                    <Badge variant={order.status === "delivered" ? "default" : "secondary"}>
-                      {order.status}
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-2">
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Total</span>
-                      <span className="font-bold">${order.total_amount}</span>
-                    </div>
-                    <div>
-                      <span className="text-sm text-muted-foreground">Delivery Address:</span>
-                      <p className="text-sm">{order.addresses.address_line1}, {order.addresses.city}</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
         )}
+        {/* --- END UNPAID ORDER ALERT --- */}
+
+        <Card className="shadow-sm border">
+          <CardHeader className="flex flex-row items-center justify-between pb-4">
+            <div>
+              <CardTitle className="text-xl font-semibold">Order History</CardTitle>
+              <p className="text-sm text-muted-foreground">
+                View your past orders and their status
+              </p>
+            </div>
+          </CardHeader>
+
+          <CardContent className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-b">
+                  <TableHead className="w-[120px]">Order ID</TableHead>
+                  <TableHead className="min-w-[180px]">Items</TableHead>
+                  <TableHead>Total</TableHead>
+                  <TableHead>Payment</TableHead>
+                  <TableHead>Shipment</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+
+              <TableBody>
+                {userOrders?.length ? (
+                  userOrders.map((order) => {
+                    const itemCount =
+                      order.order_item?.reduce((sum, i) => sum + (i.qty ?? 0), 0) ?? 0;
+                    const preview = (order.order_item ?? [])
+                      .slice(0, 2)
+                      .map((i) => i.product?.title || "Item")
+                      .join(", ");
+                    const more = Math.max((order.order_item?.length ?? 0) - 2, 0);
+
+                    const paymentStatus = order.payment?.status ?? "Pending";
+                    const shipmentStatus = order.shipment?.status ?? "Pending";
+
+                    return (
+                      <TableRow key={order.id} className="hover:bg-muted/40 transition-colors">
+                        <TableCell className="font-mono text-sm">
+                          #{String(order.id).slice(0, 8)}
+                        </TableCell>
+                        
+                        <TableCell>
+                          <div className="text-sm font-medium">
+                            {itemCount} item{itemCount !== 1 ? "s" : ""}
+                          </div>
+                          <div className="text-xs text-muted-foreground truncate max-w-[180px]">
+                            {preview}
+                            {more > 0 ? ` +${more} more` : ""}
+                          </div>
+                        </TableCell>
+                        <TableCell className="font-medium">
+                          ${Number(order.total_amount).toFixed(2)}
+                        </TableCell>
+                        <TableCell>{statusBadge(paymentStatus)}</TableCell>
+                        <TableCell>{statusBadge(shipmentStatus)}</TableCell>
+                        <TableCell className="text-sm text-muted-foreground">
+                          {new Date(order.placed_at).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <OrderDrawer order={order} />
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
+                      You haven't placed any orders yet.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

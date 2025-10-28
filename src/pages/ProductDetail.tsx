@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, ShoppingCart } from "lucide-react";
@@ -8,61 +8,126 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/auth/AuthContext";
 import { Navbar } from "@/components/Navbar";
 
+type ProductRow = {
+  id: number;
+  title: string;
+  description: string | null;
+  price: number;
+  stock: number;
+  image_url?: string | null;
+};
+
 const ProductDetail = () => {
   const { id } = useParams();
+  const productId = Number(id);
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useAuth();
+  const queryClient = useQueryClient();
 
-  const { data: product, isLoading } = useQuery({
-    queryKey: ["product", id],
+  const { data: product, isLoading } = useQuery<ProductRow | null>({
+    queryKey: ["product", productId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("product")
-        .select("*, category(name)")
-        .eq("id", id)
+        .select("*")
+        .eq("id", productId)
         .single();
       if (error) throw error;
       return data;
     },
+    enabled: !!productId && !isNaN(productId),
   });
 
-  const handleAddToCart = async () => {
-    if (!user) {
-      toast({ title: "Please sign in to add items to cart", variant: "destructive" });
-      navigate("/login");
-      return;
-    }
+  const addToCartMutation = useMutation({
+    mutationFn: async () => {
+      if (!user) {
+        toast({
+          title: "Please sign in to add items to cart",
+          variant: "destructive",
+        });
+        navigate("/login");
+        throw new Error("User not logged in");
+      }
 
-    const { data: cart } = await supabase
-      .from("cart")
-      .select("id")
-      .eq("user_id", user.id)
-      .single();
-    if (!cart) return;
+      if (!product) {
+        throw new Error("Product data not available");
+      }
 
-    const { data: existing } = await supabase
-      .from("cart_item")
-      .select("*")
-      .eq("cart_id", cart.id)
-      .eq("product_id", id)
-      .maybeSingle();
+      // --- START: "Get or Create Cart" Logic ---
+      let cartId: number;
 
-    if (existing) {
-      await supabase
-        .from("cart_item")
-        .update({ quantity: existing.quantity + 1 })
-        .eq("id", existing.id);
-    } else {
-      await supabase.from("cart_item").insert({
-        cart_id: cart.id,
-        product_id: id,
-        quantity: 1,
+      // 1) Try to find cart
+      const { data: existingCart, error: cartErr } = await supabase
+        .from("cart") // CHANGED
+        .select("id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (cartErr) {
+        throw new Error(`Error finding cart: ${cartErr.message}`);
+      }
+
+      if (existingCart) {
+        cartId = existingCart.id;
+      } else {
+        // 2) Cart does NOT exist, create one
+        const { data: newCart, error: createCartErr } = await supabase
+          .from("cart") // CHANGED
+          .insert({ user_id: user.id })
+          .select("id")
+          .single();
+
+        if (createCartErr || !newCart) {
+          throw new Error(
+            `Could not create a new cart: ${createCartErr?.message || "Unknown error"
+            }`
+          );
+        }
+        cartId = newCart.id;
+      }
+      // --- END: "Get or Create Cart" Logic ---
+
+      // 3) Find existing cart item
+      const { data: existingItem } = await supabase
+        .from("cart_item") // CHANGED
+        .select("id, qty")
+        .eq("cart_id", cartId)
+        .eq("product_id", productId)
+        .maybeSingle();
+
+      // 4) Upsert (Update or Insert) cart item
+      if (existingItem) {
+        // Update
+        const { error } = await supabase
+          .from("cart_item") // CHANGED
+          .update({ qty: (existingItem.qty ?? 0) + 1 })
+          .eq("id", existingItem.id);
+        if (error) throw error;
+      } else {
+        // Insert
+        const { error } = await supabase.from("cart_item").insert({ // CHANGED
+          cart_id: cartId,
+          product_id: productId,
+          qty: 1,
+          unit_price: product.price,
+        });
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      toast({ title: "Added to cart!" });
+      // CHANGED: Match the new queryKey
+      queryClient.invalidateQueries({ queryKey: ["cart", user?.id] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error adding to cart",
+        description: error.message,
+        variant: "destructive",
       });
-    }
-
-    toast({ title: "Added to cart!" });
-  };
+    },
+  });
 
   if (isLoading) {
     return (
@@ -82,11 +147,13 @@ const ProductDetail = () => {
     );
   }
 
-  if (!product) return <div>Product not found</div>;
+  if (!product) return <div className="p-8">Product not found</div>;
+
+  const available = product.stock;
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar showSearch={false}/>
+      <Navbar showSearch={false} />
       <div className="p-8 container mx-auto max-w-6xl">
         <Button variant="ghost" onClick={() => navigate("/")} className="mb-8">
           <ArrowLeft className="mr-2 h-4 w-4" />
@@ -94,9 +161,13 @@ const ProductDetail = () => {
         </Button>
 
         <div className="grid md:grid-cols-2 gap-8">
-          <div className="aspect-square bg-muted rounded-lg flex items-center justify-center">
+          <div className="aspect-square bg-muted rounded-lg flex items-center justify-center overflow-hidden">
             {product.image_url ? (
-              <img src={product.image_url} alt={product.name} className="object-cover w-full h-full rounded-lg" />
+              <img
+                src={product.image_url}
+                alt={product.title}
+                className="object-cover w-full h-full"
+              />
             ) : (
               <span className="text-muted-foreground">No image available</span>
             )}
@@ -104,16 +175,17 @@ const ProductDetail = () => {
 
           <div className="space-y-6">
             <div>
-              <h1 className="text-3xl font-bold mb-2">{product.name}</h1>
-              <p className="text-muted-foreground">{product.categories?.name}</p>
+              <h1 className="text-3xl font-bold mb-2">{product.title}</h1>
             </div>
 
             <div>
-              <p className="text-4xl font-bold">${product.price}</p>
+              <p className="text-4xl font-bold">${product.price.toFixed(2)}</p>
               <p className="text-sm text-muted-foreground mt-2">
-                {product.stock_quantity > 0
-                  ? `${product.stock_quantity} available`
-                  : "Out of stock"}
+                {available > 10
+                  ? "In stock"
+                  : available > 0
+                    ? `${available} Left`
+                    : "Out of stock"}
               </p>
             </div>
 
@@ -122,17 +194,15 @@ const ProductDetail = () => {
               <p className="text-muted-foreground">{product.description}</p>
             </div>
 
-            {user?.role !== "admin" && (
-              <Button
-                size="lg"
-                className="w-full"
-                onClick={handleAddToCart}
-                disabled={product.stock_quantity === 0}
-              >
-                <ShoppingCart className="mr-2 h-5 w-5" />
-                Add to Cart
-              </Button>
-            )}
+            <Button
+              size="lg"
+              className="w-full"
+              onClick={() => addToCartMutation.mutate()}
+              disabled={available === 0 || addToCartMutation.isPending}
+            >
+              <ShoppingCart className="mr-2 h-5 w-5" />
+              {addToCartMutation.isPending ? "Adding..." : "Add to Cart"}
+            </Button>
           </div>
         </div>
       </div>

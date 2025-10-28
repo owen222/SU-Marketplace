@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/auth/AuthContext";
-import { signUpUser, verifyUser } from "@/auth/AuthService";
+// We no longer import from AuthService directly, we get functions from useAuth
 
 export default function Login() {
   const [tab, setTab] = useState<"signin" | "signup">("signin");
@@ -18,15 +18,19 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
 
   const { toast } = useToast();
-  const { signIn } = useAuth();
+  // Get the REAL auth functions from our new context
+  const { signIn, signUp, role } = useAuth();
   const navigate = useNavigate();
 
   const onSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      const user = await verifyUser({ email, password });
-      signIn(user);
+      // Call the signIn function from context
+      const { user } = await signIn({ email, password });
+      
+      // The onAuthStateChange listener in AuthContext will handle
+      // setting the user state. We just navigate.
       toast({ title: "Welcome back!", description: `Signed in as ${user.email}` });
       navigate("/");
     } catch (err: any) {
@@ -38,9 +42,16 @@ export default function Login() {
     e.preventDefault();
     setLoading(true);
     try {
-      await signUpUser({ email, password, fullName, role: "buyer" });
-      toast({ title: "Account created!", description: "You can sign in now." });
+      // Call the signUp function from context
+      await signUp({ email, password, fullName, role: "buyer" });
+      
+      // This will fire the SQL trigger and create the profile
+      toast({ title: "Account created!", description: "Please login again." });
       setTab("signin");
+      // Clear fields
+      setEmail("");
+      setPassword("");
+      setFullName("");
     } catch (err: any) {
       toast({ title: "Sign up failed", description: err?.message ?? "Try again.", variant: "destructive" });
     } finally { setLoading(false); }

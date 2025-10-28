@@ -189,7 +189,7 @@ const AdminProducts = () => {
     });
   };
 
-  if (user?.role !== "admin") {
+  if (role !== "admin") {
     return <div className="p-8">Loading...</div>;
   }
 

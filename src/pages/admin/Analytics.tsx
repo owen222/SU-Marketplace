@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,33 @@ import { ArrowLeft, DollarSign, Package, ShoppingCart, Users } from "lucide-reac
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/auth/AuthContext";
 import { Navbar } from "@/components/Navbar";
+import { motion } from "framer-motion";
+import {
+  AreaChart, Area, XAxis, YAxis, Tooltip as RechartsTooltip,
+  CartesianGrid, ResponsiveContainer,
+  PieChart, Pie, Legend, Cell, 
+} from "recharts";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
+
+type OrderRow = {
+  id: number;
+  total_amount: number | string;
+  status: string | null;
+  placed_at: string; // from Supabase timestamp
+};
+
+const hashToHue = (str: string) => {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+  return Math.abs(h) % 360;
+};
+
+const colorForCategory = (name: string) =>
+  `hsl(${hashToHue(name)} 50% 50%)`; // tweak saturation/lightness to taste
 
 const Analytics = () => {
   const navigate = useNavigate();
@@ -19,11 +46,17 @@ const Analytics = () => {
     pendingOrders: 0,
     completedOrders: 0,
   });
+  const [orders, setOrders] = useState<OrderRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [overview_expanded, setOverviewExpanded] = useState(false);
+  const [order_expanded, setOrderExpanded] = useState(false);
   const { user, role } = useAuth();
+  const [categoryRevenue, setCategoryRevenue] = useState<{ name: string; value: number }[]>([]);
+
 
   useEffect(() => {
     checkAdminAndFetchAnalytics();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const checkAdminAndFetchAnalytics = async () => {
@@ -40,49 +73,143 @@ const Analytics = () => {
       });
       return;
     }
-
     fetchAnalytics();
   };
 
   const fetchAnalytics = async () => {
     const [ordersRes, productsRes, usersRes] = await Promise.all([
-      supabase.from("order").select("total_amount, status"),
+      // NOTE: pull placed_at for time series
+      supabase.from("order").select("id, total_amount, status, placed_at"),
       supabase.from("product").select("id"),
       supabase.from("profile").select("id"),
     ]);
 
-    const orders = ordersRes.data || [];
-    const totalRevenue = orders.reduce(
-      (sum, order) => sum + parseFloat(String(order.total_amount)),
+    const orderRows: OrderRow[] = (ordersRes.data as any) || [];
+
+    const totalRevenue = orderRows.reduce(
+      (sum, o) => sum + (isNaN(Number(o.total_amount)) ? 0 : Number(o.total_amount)),
       0
     );
-    const pendingOrders = orders.filter((o) => o.status === "pending").length;
-    const completedOrders = orders.filter((o) => o.status === "completed").length;
+    const pendingOrders = orderRows.filter((o) => o.status === "pending").length;
+    const completedOrders = orderRows.filter((o) => o.status === "completed").length;
 
+    setOrders(orderRows);
     setStats({
       totalRevenue,
-      totalOrders: orders.length,
+      totalOrders: orderRows.length,
       totalProducts: productsRes.data?.length || 0,
       totalUsers: usersRes.data?.length || 0,
       pendingOrders,
       completedOrders,
     });
-    setLoading(false);
+    // setLoading(false);
+
+    if (orderRows.length) {
+    const orderIds = orderRows.map((o) => o.id);
+
+    // All line items for these orders
+    const { data: items, error: itemsErr } = await supabase
+      .from("order_item")
+      .select("order_id, product_id, line_total")
+      .in("order_id", orderIds);
+
+    if (!itemsErr && items && items.length) {
+      const productIds = Array.from(new Set(items.map((i) => i.product_id)));
+
+      // Map product -> categories
+      const { data: prodCats, error: pcErr } = await supabase
+        .from("product_category")
+        .select("product_id, category_id")
+        .in("product_id", productIds);
+
+      // Category names
+      const catIds = prodCats?.length ? Array.from(new Set(prodCats.map((p) => p.category_id))) : [];
+      const { data: cats } = catIds.length
+        ? await supabase.from("category").select("id, name").in("id", catIds)
+        : { data: [] as { id: number; name: string }[] };
+
+      // Build lookup maps
+      const productToCats = new Map<number, number[]>();
+      prodCats?.forEach((pc) => {
+        const arr = productToCats.get(pc.product_id) || [];
+        arr.push(pc.category_id);
+        productToCats.set(pc.product_id, arr);
+      });
+
+      const catName = new Map<number, string>();
+      cats?.forEach((c) => catName.set(c.id, c.name));
+
+      // Accumulate revenue per category, splitting evenly across a product's categories
+      const totals = new Map<string, number>();
+      const add = (name: string, val: number) => totals.set(name, (totals.get(name) || 0) + val);
+
+      for (const it of items) {
+        const amount = Number(it.line_total) || 0;
+        const catsForProduct = productToCats.get(it.product_id) || [];
+        if (catsForProduct.length === 0) {
+          add("Uncategorized", amount);
+          continue;
+        }
+        const share = amount / catsForProduct.length;
+        for (const cid of catsForProduct) {
+          add(catName.get(cid) || `Category ${cid}`, share);
+        }
+      }
+
+      const pieData = Array.from(totals.entries())
+        .map(([name, value]) => ({ name, value }))
+        .sort((a, b) => b.value - a.value);
+
+      setCategoryRevenue(pieData);
+    } else {
+      setCategoryRevenue([]);
+    }
+  } else {
+    setCategoryRevenue([]);
+  }
+
+  setLoading(false);
   };
+// };
+
+  // Build daily + cumulative revenue series
+  const revenueSeries = useMemo(() => {
+    if (!orders.length) return [];
+
+    // group by YYYY-MM-DD
+    const daily: Record<string, number> = {};
+    for (const o of orders) {
+      const d = new Date(o.placed_at);
+      if (Number.isNaN(d.getTime())) continue;
+      const key = d.toISOString().slice(0, 10);
+      const amt = isNaN(Number(o.total_amount)) ? 0 : Number(o.total_amount);
+      daily[key] = (daily[key] || 0) + amt;
+    }
+
+    const dates = Object.keys(daily).sort((a, b) => (a < b ? -1 : 1));
+    let running = 0;
+    return dates.map((date) => {
+      running += daily[date];
+      return { date, daily: daily[date], cumulative: running };
+    });
+  }, [orders]);
+
+  const avgOrderValue = useMemo(() => {
+    return stats.totalOrders ? stats.totalRevenue / stats.totalOrders : 0;
+  }, [stats.totalOrders, stats.totalRevenue]);
+
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar showSearch={false}/>
+      <Navbar showSearch={false} />
       <div className="p-8 max-w-7xl mx-auto">
         <Button variant="ghost" onClick={() => navigate("/admin")} className="mb-8">
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to Dashboard
         </Button>
 
-        {/* Title row (left-aligned, same spacing) */}
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold">Analytics Dashboard</h1>
-          {/* no action button on the right for analytics; keep empty to preserve spacing */}
           <div />
         </div>
 
@@ -90,6 +217,7 @@ const Analytics = () => {
           <div>Loading...</div>
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {/* Total Revenue */}
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
@@ -102,6 +230,7 @@ const Analytics = () => {
               </CardContent>
             </Card>
 
+            {/* Total Orders */}
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Total Orders</CardTitle>
@@ -115,6 +244,7 @@ const Analytics = () => {
               </CardContent>
             </Card>
 
+            {/* Total Products */}
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Total Products</CardTitle>
@@ -125,6 +255,7 @@ const Analytics = () => {
               </CardContent>
             </Card>
 
+            {/* Total Users */}
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Total Users</CardTitle>
@@ -134,6 +265,156 @@ const Analytics = () => {
                 <div className="text-2xl font-bold">{stats.totalUsers}</div>
               </CardContent>
             </Card>
+
+            {/* ===== Revenue Overview: hover summary + click to expand chart ===== */}
+            <HoverCard openDelay={100} closeDelay={100}>
+              <HoverCardTrigger asChild>
+                <Card
+                  className="col-span-1 md:col-span-2 lg:col-span-4 cursor-pointer select-none"
+                  onClick={() => setOverviewExpanded((e) => !e)}
+                >
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">
+                      Revenue Overview
+                    </CardTitle>
+                    <DollarSign className="h-4 w-4 text-muted-foreground" />
+                  </CardHeader>
+
+                  <CardContent>
+                    <div className="flex flex-wrap items-end gap-4">
+                      <div className="text-2xl font-bold">
+                        ${stats.totalRevenue.toFixed(2)}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        Click to {overview_expanded ? "collapse" : "expand"} chart
+                      </div>
+                    </div>
+
+                    {/* Animated dropdown container */}
+                    <motion.div
+                      initial={false}
+                      animate={{
+                        height: overview_expanded ? "auto" : 0,
+                        opacity: overview_expanded ? 1 : 0,
+                        marginTop: overview_expanded ? 16 : 0,
+                      }}
+                      transition={{ duration: 0.35, ease: "easeInOut" }}
+                      style={{ overflow: "hidden" }}
+                    >
+                      <div className="h-[300px] w-full">
+                        {revenueSeries.length ? (
+                          <ResponsiveContainer width="100%" height="100%">
+                            <AreaChart data={revenueSeries} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
+                              <defs>
+                                <linearGradient id="revFill" x1="0" y1="0" x2="0" y2="1">
+                                  <stop offset="5%" stopColor="currentColor" stopOpacity={0.3} />
+                                  <stop offset="95%" stopColor="currentColor" stopOpacity={0.05} />
+                                </linearGradient>
+                              </defs>
+                              <CartesianGrid strokeDasharray="3 3" />
+                              <XAxis dataKey="date" tick={{ fontSize: 12 }} />
+                              <YAxis tickFormatter={(v) => `$${v}`} width={70} tick={{ fontSize: 12 }} />
+                              <RechartsTooltip formatter={(v: any) => [`$${Number(v).toFixed(2)}`, "Revenue"]} />
+                              <Area
+                                type="monotone"
+                                dataKey="cumulative"
+                                stroke="currentColor"
+                                fill="url(#revFill)"
+                                dot={false}
+                                strokeWidth={2}
+                                isAnimationActive
+                              />
+                            </AreaChart>
+                          </ResponsiveContainer>
+                        ) : (
+                          <div className="text-sm text-muted-foreground">No revenue data yet.</div>
+                        )}
+                      </div>
+                    </motion.div>
+
+                    {/* --- Category revenue pie (same expanded panel) --- */}
+                    <motion.div
+                      initial={false}
+                      animate={{
+                        height: overview_expanded ? "auto" : 0,
+                        opacity: overview_expanded ? 1 : 0,
+                        marginTop: overview_expanded ? 16 : 0,
+                      }}
+                      transition={{ duration: 0.35, ease: "easeInOut" }}
+                      style={{ overflow: "hidden" }}
+                    >
+                      <div className="h-[320px] w-full">
+                        {categoryRevenue.length ? (
+                          <ResponsiveContainer width="100%" height="100%">
+                            <PieChart>
+                              <Pie
+                                data={categoryRevenue}
+                                dataKey="value"
+                                nameKey="name"
+                                cx="50%"
+                                cy="50%"
+                                outerRadius="80%"
+                                isAnimationActive
+                              >
+                                {categoryRevenue.map((entry, idx) => (
+                                  <Cell key={`cell-${idx}`} 
+                                  fill={colorForCategory(entry.name)}
+                                  stroke="none"
+                                  />
+                                ))}
+                              </Pie>
+                              <Legend verticalAlign="bottom" height={24} />
+                              <RechartsTooltip
+                                formatter={(v: any, _n, p) => [`$${Number(v).toFixed(2)}`, p?.payload?.name ?? "Category"]}
+                              />
+                            </PieChart>
+                          </ResponsiveContainer>
+                        ) : (
+                          <div className="text-sm text-muted-foreground">No category revenue yet.</div>
+                        )}
+                      </div>
+                    </motion.div>
+
+                    
+                  </CardContent>
+                </Card>
+              </HoverCardTrigger>
+
+              {/* Hover summary */}
+              <HoverCardContent align="start" className="w-80">
+                <div className="space-y-2">
+                  <div className="text-sm font-medium">Revenue Snapshot</div>
+                  <div className="text-sm">
+                    <div>Total Revenue: <span className="font-medium">${stats.totalRevenue.toFixed(2)}</span></div>
+                    <div>Total Orders: <span className="font-medium">{stats.totalOrders}</span></div>
+                    <div>Avg. Order Value: <span className="font-medium">${avgOrderValue.toFixed(2)}</span></div>
+                    <div>Pending / Completed:{" "}
+                      <span className="font-medium">
+                        {stats.pendingOrders} / {stats.completedOrders}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    Tip: Click the card to {overview_expanded ? "collapse" : "see"} the cumulative revenue chart.
+                  </div>
+                </div>
+              </HoverCardContent>
+            </HoverCard>
+
+            <HoverCard openDelay={100} closeDelay={100}>
+              <HoverCardTrigger asChild>
+                <Card 
+                className="col-span-1 md:col-span-2 lg:col-span-4 cursor-pointer select-none"
+                    onClick={() => setOrderExpanded((e) => !e)}>
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">
+                      Revenue Overview
+                    </CardTitle>
+                    <DollarSign className="h-4 w-4 text-muted-foreground" />
+                  </CardHeader>
+                </Card>
+             </HoverCardTrigger>
+            </HoverCard>
           </div>
         )}
       </div>

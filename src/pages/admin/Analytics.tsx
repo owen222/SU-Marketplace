@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, DollarSign, Package, ShoppingCart, Users } from "lucide-react";
+import { ArrowLeft, DollarSign, Package, ShoppingCart, Users, ListOrdered } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/auth/AuthContext";
 import { Navbar } from "@/components/Navbar";
@@ -11,7 +11,7 @@ import { motion } from "framer-motion";
 import {
   AreaChart, Area, XAxis, YAxis, Tooltip as RechartsTooltip,
   CartesianGrid, ResponsiveContainer,
-  PieChart, Pie, Legend, Cell, 
+  PieChart, Pie, Legend, Cell, BarChart, Bar,
 } from "recharts";
 import {
   HoverCard,
@@ -43,8 +43,9 @@ const Analytics = () => {
     totalOrders: 0,
     totalProducts: 0,
     totalUsers: 0,
-    pendingOrders: 0,
+    uncompletedOrders: 0,
     completedOrders: 0,
+    cancelledOrders: 0,
   });
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -79,7 +80,7 @@ const Analytics = () => {
   const fetchAnalytics = async () => {
     const [ordersRes, productsRes, usersRes] = await Promise.all([
       // NOTE: pull placed_at for time series
-      supabase.from("order").select("id, total_amount, status, placed_at"),
+      supabase.from("order").select("id, total_amount, status, placed_at").limit(10000),
       supabase.from("product").select("id"),
       supabase.from("profile").select("id"),
     ]);
@@ -90,8 +91,9 @@ const Analytics = () => {
       (sum, o) => sum + (isNaN(Number(o.total_amount)) ? 0 : Number(o.total_amount)),
       0
     );
-    const pendingOrders = orderRows.filter((o) => o.status === "pending").length;
-    const completedOrders = orderRows.filter((o) => o.status === "completed").length;
+    const uncompletedOrders = orderRows.filter((o) => o.status === "pending" || o.status === "processing" || o.status === "shipped").length;
+    const completedOrders = orderRows.filter((o) => o.status === "delivered").length;
+    const cancelledOrders = orderRows.filter((o) => o.status === "cancelled").length;
 
     setOrders(orderRows);
     setStats({
@@ -99,8 +101,9 @@ const Analytics = () => {
       totalOrders: orderRows.length,
       totalProducts: productsRes.data?.length || 0,
       totalUsers: usersRes.data?.length || 0,
-      pendingOrders,
+      uncompletedOrders,
       completedOrders,
+      cancelledOrders,
     });
     // setLoading(false);
 
@@ -198,6 +201,34 @@ const Analytics = () => {
     return stats.totalOrders ? stats.totalRevenue / stats.totalOrders : 0;
   }, [stats.totalOrders, stats.totalRevenue]);
 
+  // Orders per month for the last 12 months (including current month)
+  const ordersByMonth = useMemo(() => {
+    // Build month buckets for last 12 months, newest last
+    const buckets: { key: string; label: string; count: number }[] = [];
+    const now = new Date();
+    // Start from 11 months ago
+    const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11, 1));
+    for (let i = 0; i < 12; i++) {
+      const d = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + i, 1));
+      const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+      const label = d.toLocaleString(undefined, { month: "short", year: "numeric" }); // e.g. "Nov 2025"
+      buckets.push({ key, label, count: 0 });
+    }
+
+    // Tally orders into buckets by YYYY-MM
+    const map = new Map(buckets.map((b) => [b.key, b]));
+    for (const o of orders) {
+      const dt = new Date(o.placed_at);
+      if (isNaN(dt.getTime())) continue;
+      const key = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}`;
+      const b = map.get(key);
+      if (b) b.count += 1;
+    }
+
+    return buckets;
+  }, [orders]);
+
+
 
   return (
     <div className="min-h-screen bg-background">
@@ -239,7 +270,7 @@ const Analytics = () => {
               <CardContent>
                 <div className="text-2xl font-bold">{stats.totalOrders}</div>
                 <p className="text-xs text-muted-foreground">
-                  {stats.pendingOrders} pending, {stats.completedOrders} completed
+                  {stats.uncompletedOrders} pending, {stats.completedOrders} completed, {stats.cancelledOrders} cancelled
                 </p>
               </CardContent>
             </Card>
@@ -390,7 +421,12 @@ const Analytics = () => {
                     <div>Avg. Order Value: <span className="font-medium">${avgOrderValue.toFixed(2)}</span></div>
                     <div>Pending / Completed:{" "}
                       <span className="font-medium">
-                        {stats.pendingOrders} / {stats.completedOrders}
+                        {stats.uncompletedOrders} / {stats.completedOrders}
+                      </span>
+                    </div>
+                    <div>Cancelled: {" "}
+                      <span className="font-medium">
+                        {stats.cancelledOrders}
                       </span>
                     </div>
                   </div>
@@ -403,15 +439,61 @@ const Analytics = () => {
 
             <HoverCard openDelay={100} closeDelay={100}>
               <HoverCardTrigger asChild>
-                <Card 
-                className="col-span-1 md:col-span-2 lg:col-span-4 cursor-pointer select-none"
+                <Card className="col-span-1 md:col-span-2 lg:col-span-4 cursor-pointer select-none"
                     onClick={() => setOrderExpanded((e) => !e)}>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium">
-                      Revenue Overview
+                      Orders Overview
                     </CardTitle>
-                    <DollarSign className="h-4 w-4 text-muted-foreground" />
+                    <ListOrdered className="h-4 w-4 text-muted-foreground" />
                   </CardHeader>
+
+                  <CardContent>
+                    <div className="flex flex-wrap items-end gap-4">
+                      <div className="text-2xl font-bold">
+                        {stats.totalOrders}
+                      </div>
+                      <div className="text-xs text-muted-background">
+                        Click to {order_expanded ? "collapse" : "expand"} chart
+                      </div>
+                    </div>
+
+                    <motion.div
+                    initial={false}
+                      animate={{
+                        height: order_expanded ? "auto" : 0,
+                        opacity: order_expanded ? 1: 0,
+                        marginTop: order_expanded ? 16 : 0,
+                      }}
+                      transition={{ duration: 0.35, ease: "easeInOut"}}
+                      style={{ overflow: "hidden"}}
+                    >
+                      <div className="h-[300px] w-full">
+                        {ordersByMonth.length ? (
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart data={ordersByMonth} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
+                            <CartesianGrid strokeDasharray="3 3" />
+                            <XAxis dataKey="label" tick={{ fontSize: 12 }} />
+                            <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
+                            <RechartsTooltip
+                              formatter={(v: any) => [String(v), "Orders"]}
+                              labelFormatter={(label) => label}
+                            />
+                            <Bar
+                              dataKey="count"
+                              isAnimationActive
+                              fill="hsla(224, 66%, 72%, 1.00)"
+                            />
+                          </BarChart>
+                        </ResponsiveContainer>
+                      ) : (
+                        <div className="text-sm text-muted-foreground">No monthly order data yet.</div>
+                      )}
+                      </div>
+                      
+                    </motion.div>
+
+                  </CardContent>
                 </Card>
              </HoverCardTrigger>
             </HoverCard>

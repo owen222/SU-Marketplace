@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Trash2, Plus, Pencil, Star } from "lucide-react";
+import { ArrowLeft, Trash2, Plus, Pencil, Star, Package } from "lucide-react"; // Icon added
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useAuth } from "@/auth/AuthContext";
@@ -261,6 +261,17 @@ const Profile = () => {
         <h1 className="text-3xl font-bold mb-8">My Profile</h1>
 
         <div className="space-y-6">
+          {/* === ADDED THIS BUTTON === */}
+          <Button
+            variant="outline"
+            className="w-full justify-start p-6 text-base"
+            onClick={() => navigate("/buyer/orders")}
+          >
+            <Package className="mr-3 h-5 w-5" />
+            My Orders
+          </Button>
+          {/* ======================= */}
+
           {/* Profile */}
           <Card>
             <CardHeader>

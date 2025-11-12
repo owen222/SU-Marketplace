@@ -17,6 +17,7 @@ import AdminOrders from "./pages/admin/Orders";
 import AdminAnalytics from "./pages/admin/Analytics";
 import NotFound from "./pages/NotFound";
 import Login from "./pages/Login";
+import MongoTest from "./pages/MongoTest";
 
 const queryClient = new QueryClient();
 
@@ -40,6 +41,7 @@ const App = () => (
           <Route path="/admin/categories" element={<AdminCategories />} />
           <Route path="/admin/orders" element={<AdminOrders />} />
           <Route path="/admin/analytics" element={<AdminAnalytics />} />
+          <Route path="/mongo/test" element={<MongoTest />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

@@ -85,6 +85,28 @@ const ProductDetail = () => {
     refetchOnMount: true,
   });
 
+  // Fetch current profile names for reviewers to always show updated names
+  const { data: profileNames = {} } = useQuery<Record<string, string>>({
+    queryKey: ["reviewerProfiles", reviews.map(r => r.userId).join(",")],
+    queryFn: async () => {
+      if (reviews.length === 0) return {};
+      
+      const userIds = [...new Set(reviews.map(r => r.userId))];
+      const { data: profiles } = await supabase
+        .from("profile")
+        .select("user_id, full_name")
+        .in("user_id", userIds);
+      
+      const nameMap: Record<string, string> = {};
+      profiles?.forEach(p => {
+        nameMap[p.user_id] = p.full_name || "Anonymous";
+      });
+      
+      return nameMap;
+    },
+    enabled: reviews.length > 0,
+  });
+
   const addToCartMutation = useMutation({
     mutationFn: async () => {
       if (!user) {
@@ -181,9 +203,14 @@ const ProductDetail = () => {
         throw new Error("Review cannot be empty");
       }
 
-      // Get user's email or name from Supabase auth
-      const { data: { user: authUser } } = await supabase.auth.getUser();
-      const userName = authUser?.email?.split('@')[0] || "Anonymous";
+      // Get user's profile name from the profile table (NOT from email)
+      const { data: profileData } = await supabase
+        .from("profile")
+        .select("full_name")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      
+      const userName = profileData?.full_name || user.email?.split('@')[0] || "Anonymous";
 
       const reviewData = {
         productId,
@@ -396,46 +423,51 @@ const ProductDetail = () => {
               ) : reviews.length > 0 ? (
                 reviews
                   .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-                  .map((review) => (
-                    <Card key={review._id}>
-                      <CardContent className="pt-6">
-                        <div className="flex items-start gap-4">
-                          <Avatar>
-                            <AvatarFallback>
-                              {review.userName.charAt(0).toUpperCase()}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="flex-1">
-                            <div className="flex items-center justify-between mb-2">
-                              <div>
-                                <p className="font-semibold">{review.userName}</p>
-                                <p className="text-xs text-muted-foreground">
-                                  {new Date(review.createdAt).toLocaleDateString('en-US', {
-                                    year: 'numeric',
-                                    month: 'long',
-                                    day: 'numeric'
-                                  })}
-                                </p>
+                  .map((review) => {
+                    // Use current profile name if available, otherwise fall back to stored userName
+                    const displayName = profileNames[review.userId] || review.userName;
+                    
+                    return (
+                      <Card key={review._id}>
+                        <CardContent className="pt-6">
+                          <div className="flex items-start gap-4">
+                            <Avatar>
+                              <AvatarFallback>
+                                {displayName.charAt(0).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1">
+                              <div className="flex items-center justify-between mb-2">
+                                <div>
+                                  <p className="font-semibold">{displayName}</p>
+                                  <p className="text-xs text-muted-foreground">
+                                    {new Date(review.createdAt).toLocaleDateString('en-US', {
+                                      year: 'numeric',
+                                      month: 'long',
+                                      day: 'numeric'
+                                    })}
+                                  </p>
+                                </div>
+                                <div className="flex items-center">
+                                  {[...Array(5)].map((_, i) => (
+                                    <Star
+                                      key={i}
+                                      className={`h-4 w-4 ${
+                                        i < review.rating
+                                          ? "fill-yellow-400 text-yellow-400"
+                                          : "text-gray-300"
+                                      }`}
+                                    />
+                                  ))}
+                                </div>
                               </div>
-                              <div className="flex items-center">
-                                {[...Array(5)].map((_, i) => (
-                                  <Star
-                                    key={i}
-                                    className={`h-4 w-4 ${
-                                      i < review.rating
-                                        ? "fill-yellow-400 text-yellow-400"
-                                        : "text-gray-300"
-                                    }`}
-                                  />
-                                ))}
-                              </div>
+                              <p className="text-muted-foreground">{review.comment}</p>
                             </div>
-                            <p className="text-muted-foreground">{review.comment}</p>
                           </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))
+                        </CardContent>
+                      </Card>
+                    );
+                  })
               ) : (
                 <Card>
                   <CardContent className="pt-6">

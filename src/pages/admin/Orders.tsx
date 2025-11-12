@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ArrowLeft } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/auth/AuthContext";
+import { ChevronDown, ChevronsLeft, ChevronLeft, ChevronRight, ChevronsRight } from "lucide-react";
 
 // Types
 type Product = {
@@ -179,6 +180,8 @@ const OrderDrawer = ({ order }: { order: NestedOrder }) => (
 const AdminOrders = () => {
   const navigate = useNavigate();
   const { user, role } = useAuth();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
 
   useEffect(() => {
     if (!user) {
@@ -238,6 +241,14 @@ const AdminOrders = () => {
     );
   }
 
+  const totalOrders = adminOrders?.length ?? 0;
+  const totalPages = Math.ceil(totalOrders / rowsPerPage);
+
+  const paginatedOrders = adminOrders?.slice(
+    (currentPage - 1) * rowsPerPage,
+    currentPage * rowsPerPage
+  );
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar showSearch={false} />
@@ -254,12 +265,9 @@ const AdminOrders = () => {
             <div>
               <CardTitle className="text-xl font-semibold">All Orders</CardTitle>
               <p className="text-sm text-muted-foreground">
-                Manage customer orders, payments, and shipments
+                View customer orders, payments, and shipments
               </p>
             </div>
-            <Button variant="outline" onClick={() => navigate("/admin/orders")}>
-              + New Order
-            </Button>
           </CardHeader>
 
           <CardContent className="overflow-x-auto">
@@ -277,8 +285,8 @@ const AdminOrders = () => {
               </TableHeader>
 
               <TableBody>
-                {adminOrders?.length ? (
-                  adminOrders.map((order) => {
+                {paginatedOrders?.length ? (
+                  paginatedOrders.map((order) => {
                     const itemCount =
                       order.order_item?.reduce((sum, i) => sum + (i.qty ?? 0), 0) ?? 0;
                     const preview = (order.order_item ?? [])
@@ -286,7 +294,6 @@ const AdminOrders = () => {
                       .map((i) => i.product?.title || "Item")
                       .join(", ");
                     const more = Math.max((order.order_item?.length ?? 0) - 2, 0);
-
                     const paymentStatus = order.payment?.status ?? "Pending";
                     const shipmentStatus = order.shipment?.status ?? "Pending";
 
@@ -312,7 +319,7 @@ const AdminOrders = () => {
                             {more > 0 ? ` +${more} more` : ""}
                           </div>
                         </TableCell>
-                        <TableCell className="font-medium">
+                        <TableCell className="text-centered font-medium">
                           ${Number(order.total_amount).toFixed(2)}
                         </TableCell>
                         <TableCell>{statusBadge(paymentStatus)}</TableCell>
@@ -332,6 +339,99 @@ const AdminOrders = () => {
                 )}
               </TableBody>
             </Table>
+            <div className="flex items-center justify-between mt-4 text-sm">
+              <div className="flex items-center gap-2">
+                <label htmlFor="rowsPerPage" className="text-muted-foreground">
+                  Rows per page:
+                </label>
+                <div className="relative inline-block">
+                  <select
+                    id="rowsPerPage"
+                    className="border rounded px-2 py-1 pr-6 text-sm bg-white appearance-none"
+                    value={rowsPerPage}
+                    onChange={(e) => {
+                      setRowsPerPage(Number(e.target.value));
+                      setCurrentPage(1);
+                    }}
+                  >
+                    <option value={5}>5</option>
+                    <option value={10}>10</option>
+                  </select>
+                  <ChevronDown
+                    size={16}
+                    className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"
+                  />
+                </div>
+                <span className="text-muted-foreground">
+                  {totalOrders === 0
+                    ? "0 of 0 items"
+                    : `${(currentPage - 1) * rowsPerPage + 1}–${Math.min(
+                        currentPage * rowsPerPage,
+                        totalOrders
+                      )} of ${totalOrders} rows`}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage(1)}
+                >
+                  <ChevronsLeft size={18} />
+                </Button>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+                >
+                  <ChevronLeft size={18} /> Previous
+                </Button>
+
+                <div className="flex items-center gap-1 mx-2">
+                  <input
+                  type="number"
+                  min={1}
+                  max={totalPages || 1}
+                  value={currentPage}
+                  onChange={(e) => {
+                    const val = Number(e.target.value);
+                    if (!isNaN(val)) {
+                      setCurrentPage(
+                        val < 1 ? 1 : val > totalPages ? totalPages : val
+                      );
+                    }
+                  }}
+                  className="w-12 border rounded px-2 py-1 text-center 
+                    [-moz-appearance:textfield] 
+                    [&::-webkit-outer-spin-button]:appearance-none 
+                    [&::-webkit-inner-spin-button]:appearance-none"
+                />
+                  <span className="text-muted-foreground">of {totalPages || 1}</span>
+                </div>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={currentPage === totalPages || totalPages === 0}
+                  onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
+                >
+                  Next <ChevronRight size={18} />
+                </Button>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={currentPage === totalPages || totalPages === 0}
+                  onClick={() => setCurrentPage(totalPages)}
+                >
+                  <ChevronsRight size={18} />
+                </Button>
+              </div>
+            </div>
           </CardContent>
         </Card>
       </div>

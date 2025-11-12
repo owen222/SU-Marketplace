@@ -1,0 +1,1001 @@
+id,user_id,full_name,university,faculty,year
+1,0e2c606c-a1d8-4f13-b9fd-b550eec9a009,Isaac Quek,NYU,Info Systems,4.0
+2,17c81813-5100-4f1b-9822-fded8231e7b4,Aiden Yap,Yonsei,Design,5.0
+3,54ed1549-8705-49a5-a622-db37679bd695,Uma Kumar,NYU,Info Systems,1.0
+4,037de024-761b-424a-8f65-23470537ef9c,Gavin Lau,RP,Health,2.0
+5,1a719036-5d62-4860-9ce1-b23b370e07d7,Ethan Wong,TP,Design,5.0
+6,ba18f0b1-8f01-4410-9515-4f25e053f646,Jolie Singh,SMU,Computing,2.0
+7,8f26501b-962a-4832-836b-d3cfa418643f,Ravi Toh,SUTD,Health,2.0
+8,bf013ae0-687c-40a9-8e2a-1ca3fe1bd7da,Hana Wong,UTokyo,Science,4.0
+9,6c3d67af-ae08-4d44-a5de-be50b34f8ecc,Ryan Wong,NUS,Info Systems,1.0
+10,a37b0ff7-d134-4538-8da7-fe533f242f5e,Ethan Chew,NUS,Science,5.0
+11,b11d62b1-d288-457d-9343-b0b674f4617d,Daphne Lim,SP,Computing,5.0
+12,d04cc10e-c163-4176-8253-e029a8c501c0,Owen Goh,UTokyo,Health,5.0
+13,351d8079-580a-4831-9558-fc4b6d49326c,Lena Wong,NYU,Science,2.0
+14,17e7a5f8-2164-4c5a-9a9e-86e939f5e934,Farah Yap,RP,Design,1.0
+15,31ddb290-9471-46da-8262-e4dfeb03e3bc,Ravi Chua,RP,Design,3.0
+16,99337fa3-c1a9-4ef8-adba-3d96c3ef93f5,Owen Yeo,NUS,Humanities,2.0
+17,f45efdef-12d8-49f0-8e5a-c9acad954624,Gavin Goh,SUTD,Health,5.0
+18,1827fa9b-25f6-47d3-99f9-c304ad1fea2f,Lena Tan,NUS,Science,4.0
+19,8263ca6d-6776-4c87-9450-3daddaf721b4,Ravi Ho,UTokyo,Design,5.0
+20,f7440a7b-9644-44b4-a6b0-f0acfc3bd586,Hana Teo,UTokyo,Business,4.0
+21,01b10360-ffad-42c7-9db8-d3866dc66198,Isaac Lau,SMU,Health,4.0
+22,17d7f3d2-15d6-49dc-80af-c73d27ac649d,Tara Ng,SUTD,Info Systems,1.0
+23,8702ae02-d139-4893-b878-676d28be4eae,Kai Tan,SUTD,Health,1.0
+24,5597f4aa-8478-47a4-8e5e-aa566006beee,Lena Chong,,,
+25,fb226342-e70b-485b-b5fd-ea2b67dc641c,Isaac Yap,TP,Science,1.0
+26,2be1a83a-96b2-41f3-9634-92fceed69496,Isaac Chua,UTokyo,Computing,3.0
+27,aa63b20d-db24-4b99-b6b3-eff4494a6e05,Tara Quek,NP,Info Systems,2.0
+28,f07f09a5-b05a-4f17-abf2-2ba713ceab0e,Aiden Teo,UCLA,Engineering,5.0
+29,346eb21b-5f73-4f8d-9e11-c724e0cded16,Wen Yeo,TP,Info Systems,1.0
+30,4c5d3d67-77ce-47ec-9cf0-838da3f6565f,Farah Ho,SUTD,Design,5.0
+31,90d1010b-7bae-46bd-b36b-32678d2b6f55,Daphne Tan,,,
+32,809a44b7-9c5f-449b-8e1f-44b68cd6cb79,Quinn Yeo,UCLA,Info Systems,4.0
+33,51977a39-c60d-4e99-8142-d3dbcd98cfbb,Tara Ong,UTokyo,Info Systems,1.0
+34,48e0070e-e61a-4a9d-be45-886d0da82a0c,Wen Chua,,,
+35,af2dfc01-3ed6-4e9c-9c80-593aa924c7a4,Benjamin Sim,SMU,Humanities,1.0
+36,5dbfb780-31d6-47f1-b3bb-748843d3876a,Caleb Phua,NUS,Info Systems,2.0
+37,c4a282c3-37d7-40b7-9fe1-3be06d95a662,Vik Kumar,RP,Health,2.0
+38,f05b0f19-639f-4db5-801c-901e1a4ddd4d,Isaac Tan,SUTD,Humanities,2.0
+39,021726aa-6de3-42c5-8a72-4f26cbd55f17,Zane Ho,NP,Engineering,3.0
+40,ad665921-2faa-420f-a20b-b9d48daf27d1,Gavin Chan,SMU,Computing,1.0
+41,c95438d3-e212-4cb9-a92f-09f3cba4a4f5,Xia Goh,SP,Health,1.0
+42,1079b5d8-f829-4558-8644-6c5e29737398,Uma Phua,SP,Humanities,4.0
+43,65003d01-af8a-48d2-b0e9-5ed57722985b,Nora Lau,SP,Humanities,5.0
+44,a65d353f-9ae0-426c-953a-608a7e336559,Hana Kumar,UTokyo,Health,2.0
+45,e0d8e18f-3432-4985-aba8-e0cf8465ebd6,Zane Ibrahim,RP,Health,5.0
+46,59b591c9-515c-4142-8423-a2da9f0d024f,Tara Lim,TP,Health,2.0
+47,59d23563-b2de-403b-b61e-4aa3ac841123,Jolie Yap,NUS,Humanities,2.0
+48,244e578a-5e56-4bc0-b81a-767394b3025c,Yara Sim,RP,Humanities,1.0
+49,1993443b-7db8-4478-a62c-5303f5935461,Nora Wong,NTU,Computing,3.0
+50,3317a6e4-2ed6-4be8-a2e8-82d99c55672c,Uma Ong,SUTD,Health,3.0
+51,d927f637-7fd8-4910-8309-55c2afb7b0a9,Caleb Ibrahim,NP,Design,4.0
+52,4fccf083-f2f8-42b7-bbe3-58ede950317e,Ethan Tan,NTU,Humanities,1.0
+53,081a95b6-760c-4ca0-9030-76a52691c70a,Caleb Yap,SP,Health,1.0
+54,276bb2fd-4b62-496c-860c-59e8d48f9656,Caleb Quek,SUTD,Info Systems,3.0
+55,4371f17a-7ea9-4393-976d-fa3d86f3147b,Nora Ong,Yonsei,Design,1.0
+56,a0fd4bec-105e-4b76-80c5-166e7fe1a541,Aiden Toh,Yonsei,Science,1.0
+57,65a5d430-1b2c-4680-80e5-81e2c33cf552,Daphne Ibrahim,SIT,Computing,4.0
+58,c0c3184e-09cf-471d-b62d-3cf38ea7cff6,Hana Toh,NYU,Info Systems,5.0
+59,b3e69dc9-03ae-4b73-b2ec-c48a4ca9d616,Aiden Wong,NYU,Engineering,3.0
+60,2ed4109b-9367-4f1a-830c-ef00f51080cc,Farah Lim,SP,Design,1.0
+61,6564adc1-0cbd-4487-880a-6ea1bbb9f3f1,Sara Kumar,TP,Humanities,5.0
+62,1c3a0da8-b89f-4d11-8b6d-a8ae95113198,Zane Chong,UTokyo,Info Systems,3.0
+63,7f2071bf-6ab8-4fcd-b116-8ee5ce36c069,Uma Yeo,SP,Design,4.0
+64,693428d3-c470-446d-8292-d4d69d2cc345,Bella Ng,SIT,Design,1.0
+65,a7d9a178-152e-4f0b-8133-6970e153b316,Owen Yap,SP,Computing,3.0
+66,440a308d-233e-4f5c-b79e-4c080b402792,Aiden Kumar,SMU,Info Systems,1.0
+67,ddb2aaf8-986e-4cdf-9ac6-d0512907030c,Sara Yeo,SP,Computing,4.0
+68,bda9c4f1-a12d-42b7-b0a9-dde8a04d5b4a,Aiden Chua,SMU,Computing,2.0
+69,f01daf27-ad20-449d-8e58-f36dc0b15eb6,Charlotte Ng,NTU,Design,5.0
+70,000ee6f8-1e3e-424c-bd16-a8fdc2b6a642,Ava Chan,,,
+71,a4a9145c-697b-4cc1-b264-291fa3f12e21,Sara Rahman,NUS,Computing,1.0
+72,5d7f0ba2-0b6a-4425-a796-bab6ed844592,Ethan Yap,UCLA,Engineering,4.0
+73,6f864d93-a6b4-4dc3-af2c-584bd24b129d,Daphne Goh,UCLA,Science,1.0
+74,fdb01492-7a77-4f2d-a1f3-aa78d8e2b3bc,Kai Rahman,NYU,Science,4.0
+75,dfd83a8d-19a2-4f14-aa98-61f22aff61b1,Dylan Yeo,,,
+76,adfed854-e65e-4e70-a633-f12c3bd57a64,Isaac Yeo,SIT,Business,3.0
+77,4856c62c-869e-4f85-81e1-daffa0d8b347,Xia Ibrahim,SUTD,Humanities,5.0
+78,52436c27-4349-4bee-9e05-12c23a10dd53,Farah Lee,NTU,Health,4.0
+79,030bfd2d-58b6-4735-a4c8-4235f94b91d0,Sara Goh,RP,Engineering,2.0
+80,8add413d-4bf2-41a1-bf9e-0571c3f6fb63,Farah Tan,NYU,Science,1.0
+81,99c56767-4c60-4a1e-aede-dcadcc993c40,Kai Chua,,,
+82,a6fde008-6dd3-4518-b942-75bf987c74e6,Owen Koh,SP,Health,3.0
+83,78bdee53-bfa3-4091-91fa-73b5ce7bcc6e,Sara Chew,SMU,Humanities,3.0
+84,5a70441f-830c-4300-95a9-2fefe6407e58,Mateo Lee,,,
+85,96733626-3ae8-4c82-953a-d13d3ec102d3,Nora Chew,UCLA,Engineering,1.0
+86,fa30c6e2-f72e-43ca-b3ae-7e09f7188687,Jolie Chong,UTokyo,Engineering,3.0
+87,70ff0a31-4e34-445b-9694-35576705f00b,Nora Teo,NP,Business,2.0
+88,dfa08fe5-d53d-465b-8c68-5413818058a4,Kai Teo,NP,Business,2.0
+89,6dea9df1-0990-4efd-8b4d-76eb09554f66,Hana Foo,SP,Info Systems,1.0
+90,98659561-f8e8-4eb2-acde-37f62506ab50,Lena Toh,UTokyo,Science,2.0
+91,a2912bdf-9991-4f1a-b1e2-973a3b9b422b,Quinn Teo,SMU,Health,2.0
+92,0d95c6ba-2751-490c-97c8-83bd009e0f67,Caleb Rahman,,,
+93,e5602888-790e-4576-969e-a7f672db3eda,Bella Sim,NTU,Health,1.0
+94,4067862c-e4d0-4635-8d7a-588292a04fab,Gavin Koh,NP,Info Systems,3.0
+95,20ac678e-896f-466d-b5f7-02bb63ca1a36,Bella Singh,SUTD,Design,2.0
+96,06884463-f43b-476e-a837-4d03cdfa4671,Lena Ong,NYU,Engineering,1.0
+97,d96fbd43-73a7-4f80-b2d8-ca8f16379579,Nathan Foo,UCLA,Engineering,3.0
+98,b407989f-2290-4c67-8ba9-97b25313895b,Owen Toh,,,
+99,f126894d-0729-4644-bd8b-e17472d066be,Owen Wong,UTokyo,Business,1.0
+100,2326ce74-4f9e-4537-83bd-72e4b5f8681c,Yara Chong,SMU,Science,5.0
+101,dfc883b2-d928-471e-81e5-93624dd6a219,Ravi Chan,SMU,Design,3.0
+102,07dd995b-9d2c-423c-abdb-bffb8baddcf8,Isaac Wong,,,
+103,c62447e8-f619-4646-8b8c-4cf726b53487,Hana Phua,TP,Design,5.0
+104,55f3a02e-2c2a-4961-a09b-5d1fa95997da,Xia Kumar,NUS,Design,5.0
+105,b2dd3128-a87d-4e79-bc51-d2bd78aa296d,Hannah Chia,Yonsei,Info Systems,5.0
+106,93008dab-b9b3-4975-ab0e-c3a35dd5eb8a,Daphne Foo,NYU,Info Systems,3.0
+107,f64e541a-9710-4d64-93ac-16f6dec17f0f,Kai Foo,SIT,Engineering,3.0
+108,af68f289-de2b-44e2-b77c-7fbd07e1fd78,Ravi Ibrahim,UTokyo,Computing,4.0
+109,cdefc24f-409d-4a2e-8095-c8a6289d97aa,Mateo Ong,NYU,Engineering,1.0
+110,56190943-4c05-4656-97a0-0f1103aeae80,Nora Lee,NYU,Humanities,5.0
+111,35ff7673-b74b-4524-ad13-0adc450008bb,Caleb Yeo,Yonsei,Design,2.0
+112,b4951061-dce7-47be-bdd6-5bc63d09751e,Vik Yeo,TP,Humanities,1.0
+113,f6a7554d-4779-49ba-9102-edd685a811f4,Uma Lee,NP,Science,2.0
+114,d32f3a39-f6e4-4000-93c6-2800ce37270f,Lena Ho,NYU,Health,2.0
+115,1cbff711-c4f6-4e9b-b52c-3f0dcbf9c5ee,Jolie Tan,NTU,Business,1.0
+116,0e5fb5cc-189b-4faf-a3e4-b45ee80f377e,Bella Kumar,NTU,Business,4.0
+117,7aec65a5-ac53-4646-8fec-474e4ec5c56f,Priya Chong,Yonsei,Engineering,1.0
+118,dcdcf21c-b43d-40fd-a001-013b86159451,Gavin Lim,SMU,Health,5.0
+119,d66522bc-448c-4934-bde9-4907a33416bf,Yara Ng,TP,Business,3.0
+120,9adfb628-0834-40c9-983a-90f25f1b7287,Tara Chong,SUTD,Business,4.0
+121,9f788714-4f5d-4384-875d-fe0a7a43cd06,Isaac Goh,SMU,Computing,2.0
+122,30e8159e-0ee9-4148-833b-d8d839e2048a,Vik Tan,RP,Humanities,1.0
+123,e675ecb4-21b2-4330-8a5d-125858360011,Jolie Goh,Yonsei,Info Systems,1.0
+124,cc16dab8-5451-4df9-ad82-a5ed13d4f2ac,Hana Koh,NP,Design,4.0
+125,74e7d2a1-8482-4cbf-b109-18b2181c7063,Xia Teo,NTU,Health,4.0
+126,8c9d4099-cd2c-45e2-91f2-8192cefaffd8,Noah Lee,SMU,Info Systems,2.0
+127,ff88d181-ac34-45c1-acfd-c6a84539fe9d,Zane Ong,NTU,Health,2.0
+128,c7b41e4d-e979-4b8f-a69c-5f7ffada3760,Isaac Ong,,,
+129,5b9e9b5b-8540-428b-bd81-6584956e4796,Isaac Ng,SUTD,Health,5.0
+130,4e0c4665-b84d-441c-9816-dbfb517f69bc,Priya Tan,SP,Design,5.0
+131,f7f1feb1-6c6a-4452-a8ad-50003b94d2e1,Farah Koh,NUS,Health,3.0
+132,146e6732-a9f6-42a8-891d-7da3abbddb5c,Hana Chan,NP,Health,2.0
+133,5b354c28-057c-4625-85cc-bd7664f0e374,Priya Ibrahim,,,
+134,4fb2f060-cf52-4613-be1c-e6fc6e30cc4c,Jolie Kumar,NP,Science,2.0
+135,fb11307d-d0f1-4044-a2b6-6c7cce37a462,Bella Yeo,NYU,Health,3.0
+136,ea821929-c157-44a7-b2db-698ef500adbf,Olivia Pang,NTU,Health,3.0
+137,c308a5d7-7332-4c41-b6b4-c191c42d674a,Yara Ong,NTU,Computing,1.0
+138,18bf29f7-37ad-4f41-9b76-ca3a52f366bc,Aiden Phua,UCLA,Info Systems,1.0
+139,9483b7c9-a934-4b78-b8fb-352ea40a5ed3,Bella Chan,SIT,Info Systems,3.0
+140,e93ab5a6-0c5e-4380-a138-149647152b10,Chloe Tan,NP,Engineering,4.0
+141,05a860cf-2fe0-4fb9-aaf9-355098d636ea,Mateo Singh,SUTD,Business,1.0
+142,d2e33f68-7dcb-4934-b192-4269184caa4f,Grace Tay,SIT,Info Systems,3.0
+143,e67edf45-8816-4340-b3ef-6904d86610c6,Daphne Chan,TP,Business,1.0
+144,d00d9a98-0184-4bc6-a6d1-95bb2e33b8a7,Sara Phua,,,
+145,dc598a4e-cfe5-4451-bfb7-e2485de3c021,Mia Koh,NUS,Humanities,2.0
+146,7a40ff50-cda9-4845-9e17-97b4b67f938c,Liam Teo,Yonsei,Humanities,4.0
+147,d05b3873-d421-46e8-9b9c-f576776ea765,Mateo Ng,RP,Humanities,2.0
+148,5b521f35-49ab-435b-9fca-44271c05cdea,Yara Ibrahim,UCLA,Computing,2.0
+149,a145d2d3-4fc5-4ace-8f2b-1b9835f7dd0d,Lena Phua,NUS,Design,5.0
+150,b9217bcc-ffc8-4522-8477-94c9f62d6afe,Aiden Ng,,,
+151,32a6d8c9-6899-4236-bba5-bc3c0f1e384f,Hana Chew,SIT,Health,1.0
+152,3db54103-096d-450c-b799-3e976c1351a7,Sophie Lim,,,
+153,aaa4d252-5440-477b-ba3d-81d3d4d5b8d1,Ravi Phua,NYU,Humanities,1.0
+154,db17597b-a373-4779-b2b4-1c2cd13f1928,Tara Phua,SP,Engineering,5.0
+155,909646d5-e595-4c9c-9fe2-8e3fbef4f6ce,Uma Ho,SIT,Business,3.0
+156,654f6832-679b-4323-8b2b-9e90a8ceef39,Nora Rahman,NYU,Engineering,1.0
+157,8ed04681-fa36-4e80-be63-eb21e86ee8f4,Jolie Ng,NUS,Humanities,3.0
+158,c8f58a72-96d7-4f3b-a646-d1046f6f15b4,Tara Goh,NYU,Info Systems,3.0
+159,90644452-b36f-4b58-9a59-e24b99c1cbf4,Zane Chua,UTokyo,Engineering,2.0
+160,1f474607-4581-45fb-927f-ff5fa452032c,Wen Lim,SUTD,Engineering,3.0
+161,9f6e8254-177e-4b4a-a4c9-0d1f1ec619c1,Ravi Yap,SMU,Business,4.0
+162,e772c4cf-d74d-4d48-922c-9b5d09fc6c59,Mateo Chong,SMU,Info Systems,2.0
+163,49878571-caf7-4881-82b4-a4189fa4a257,Ella Low,SMU,Design,5.0
+164,fbc541e5-6506-4ccc-84f9-b3b69c9dd382,Wen Yap,NUS,Business,3.0
+165,8fc22717-8dfc-430b-9494-c848628339c5,Bella Rahman,SMU,Business,5.0
+166,d9f5aa09-9d9e-40b2-b089-6de33b07c8e2,Ethan Goh,NYU,Health,1.0
+167,d53ba984-e9c2-4710-9742-353e8687a1ee,Wen Singh,SUTD,Design,2.0
+168,eceb9fbd-655e-4369-a0b9-009c101b47fb,Xia Yap,UTokyo,Engineering,4.0
+169,f5b99575-6860-455b-84e8-ddd67c8f5876,Isabella Goh,Yonsei,Humanities,5.0
+170,68a3d487-88d8-4c71-a7be-5ff5d91eab7f,Tara Yeo,UTokyo,Design,2.0
+171,00be53c5-da77-4999-a8e6-8b7a80adc0dd,Bella Chua,RP,Business,5.0
+172,ec689c83-49c2-4ad2-859e-70ff2841552e,Ethan Lim,SUTD,Science,1.0
+173,ae7c45c6-76ba-48b2-b6aa-2288d9922232,Jolie Yeo,,,
+174,e4abd667-f236-4081-95c2-48aefaaf2efd,Bella Wong,SMU,Science,3.0
+175,31dac038-94af-4aa3-9395-283c955ea6b3,Tara Teo,NP,Engineering,2.0
+176,394c4ae6-3207-4d55-8e8b-851e580a1f4c,Priya Sim,NP,Computing,3.0
+177,60771964-f295-4200-a2e9-fe1e70980056,Owen Chua,UTokyo,Computing,5.0
+178,b5e2283d-9717-40d6-8ccb-ce631730499c,Mateo Quek,RP,Humanities,4.0
+179,8990016c-4d11-45cc-8ccd-3df72a036d03,Caleb Tan,UTokyo,Science,4.0
+180,0d9c7c5f-9a87-43d8-ac55-e5476ee6b78e,Lucas Ong,,,
+181,81c3c6e3-cb41-43e7-96d4-962c933ff905,User181,SP,Humanities,2.0
+182,3dfc409c-b34c-40ba-b89c-1315fc2efa64,Mateo Ibrahim,,,
+183,fd3268ae-83a9-4547-b998-a4eba79cf1bb,Priya Quek,NTU,Science,5.0
+184,52fbd005-ff7b-4ba7-a1c6-f23471fb33a6,User184,,,
+185,c8d4416b-4e21-4dc8-a8c7-f12186d31df8,Yara Yeo,NTU,Design,3.0
+186,d030e8a4-7e47-4c41-8525-bbcdb798b426,Owen Lee,Yonsei,Health,4.0
+187,930e14af-382d-409d-a36b-088779c85b27,Farah Quek,SP,Science,4.0
+188,5985b40f-046e-4d8c-aed8-58e1b9e75425,Hana Ho,,,
+189,c5dd4605-da21-4e05-9b82-ed66a765ec9c,Isaac Chong,NUS,Design,4.0
+190,b94a9139-a4d2-4d70-91a9-ae55167d0971,Ethan Kumar,NP,Info Systems,4.0
+191,f6195148-7871-46aa-a1d7-e3d73944a2b1,User191,,,
+192,ab262361-6a05-42de-bd6b-74cc9793db9f,Jolie Sim,SIT,Info Systems,3.0
+193,1605cb10-94cd-4625-a0a9-14619e5e3cee,Jolie Foo,SMU,Humanities,4.0
+194,13db9c8f-3076-4f29-a7c6-fa6f4de345fa,User194,NUS,Info Systems,5.0
+195,d1c87e35-e04b-48b0-a830-67e2ddff4c60,Isaac Ho,SUTD,Design,2.0
+196,9ab14ebd-adaa-466a-9119-469ba6f1bf29,Ethan Quek,SP,Computing,3.0
+197,598c6556-49ec-4361-97a3-2f04d95d3dfe,Aiden Lim,NYU,Design,1.0
+198,1ca02cee-2129-41ad-a64f-6805d74f99fe,Nora Yeo,SMU,Science,2.0
+199,4fcb5514-b6b7-42f6-bc5f-60e46e57608a,Hana Chong,NTU,Humanities,4.0
+200,661dd127-bbf5-46ce-8601-885c313c6702,Bella Chew,NTU,Design,4.0
+201,17809477-f72a-45bc-ba0a-e7e665e61edc,Jolie Wong,,,
+202,85ccbf1f-77ab-4313-a72d-ea0bb0563b3f,Kai Kumar,,,
+203,3d1dca7a-10c3-4683-955b-fff463994f3c,Gavin Singh,SMU,Business,2.0
+204,fa0320fc-79dd-4c5d-b399-ed549639c546,Gavin Lee,NTU,Design,3.0
+205,4b67ab24-d354-408c-a997-a3e40c30f8b3,Gavin Ong,SIT,Humanities,5.0
+206,8544a116-9084-4f4a-a441-bbee16d0555a,Daphne Ho,,,
+207,5fc53e4a-69d7-4b18-aba7-cb09cb955650,Isaac Foo,UCLA,Computing,1.0
+208,a0f23a24-9f2c-462b-b0ef-2d8d43dddc5a,Mateo Yap,UTokyo,Business,1.0
+209,06693647-bf50-4629-8325-a95b4ea1d811,User209,SUTD,Engineering,2.0
+210,35fea06e-7ea9-4b03-852d-c0a4146a9d05,Sara Ng,NYU,Humanities,4.0
+211,12cab4a7-80c7-44cf-bd69-f5b375b03661,Sara Ibrahim,SIT,Design,2.0
+212,30dd8905-835d-4b05-8253-36526228fec1,Tara Yap,UCLA,Computing,5.0
+213,595142bd-cabe-4543-ae7d-b71c25915af9,Isaac Rahman,RP,Business,5.0
+214,3ad9cfa7-7a2e-46ae-8261-d7c048adfe4f,Gavin Toh,SUTD,Computing,3.0
+215,1eec4467-8afc-4dde-9773-6f993fb09e86,Uma Singh,UCLA,Design,2.0
+216,f0306782-be14-4ff1-8b58-9786e75dfbe8,Xia Ng,NYU,Info Systems,1.0
+217,b522eefe-bcbb-48f2-b9c8-714dc959b8a3,User217,NP,Health,5.0
+218,8462fa74-9886-4ea1-ac30-16bc1ab93e91,Priya Kumar,NTU,Humanities,5.0
+219,3e8a6bf4-151f-424b-a88c-619577daf7f1,Ravi Kumar,SIT,Science,3.0
+220,91d80932-3061-4020-9116-e643773039d9,User220,,,
+221,666d10b1-335f-45ad-97d8-00c40bcad510,Isaac Teo,SUTD,Info Systems,3.0
+222,d2901471-44f8-42f0-ad63-93b180cb465f,User222,SUTD,Business,4.0
+223,ab05ac28-dc6e-486b-99fc-979a16a0a390,Tara Chua,UCLA,Info Systems,4.0
+224,1f209f2e-f276-4276-a596-9aadb9c7216c,Isaac Lee,SMU,Engineering,1.0
+225,438b4719-6968-4211-8f35-e104a88f8e5d,Owen Singh,SP,Design,4.0
+226,83dab8a5-e634-4436-92cf-de30da93c225,Wen Chong,UCLA,Science,5.0
+227,0b15dba5-99b4-49bf-9351-023dac04a79f,Mateo Foo,RP,Business,4.0
+228,71f05ef4-b5dc-43d5-95be-e0f54462ebbb,Priya Lim,NYU,Business,3.0
+229,f5ba902f-84b0-47f6-ab41-580490f713b2,User229,SIT,Engineering,3.0
+230,5bbc00a5-f1ce-4a6f-a574-2a776460ff11,Daphne Lau,NP,Computing,2.0
+231,1eec98fc-f496-45af-af62-0e8a68d4f19d,Caleb Ong,TP,Health,4.0
+232,a9a9dec2-4eb6-4c35-804a-d54b9fdfe2e8,Priya Chew,NYU,Info Systems,2.0
+233,1b520d69-a998-46bd-a561-3ed724b824d9,Lena Ng,NTU,Engineering,2.0
+234,37dfd7e4-e2a1-4c22-9271-19302642fa42,User234,NTU,Design,2.0
+235,2a15d03a-85ca-40f0-bc70-634a231e4ea1,Xia Chan,UTokyo,Info Systems,2.0
+236,8061caa9-3be4-47b3-b219-355746c8ee96,User236,UCLA,Humanities,2.0
+237,e363af93-7fcf-4368-8fb7-fc33ac43ff5b,Mateo Wong,Yonsei,Computing,1.0
+238,61ec07b8-126d-44dc-9590-05b527758a50,Wen Ong,SUTD,Health,4.0
+239,0be940be-ffd0-41cc-8f6d-1aaebd8528f3,Yara Teo,,,
+240,3c24569f-71e4-44d8-9829-dc66a86e4e0d,User240,SUTD,Engineering,3.0
+241,e00090c1-6883-438f-8b35-8a9e7724ac26,Mateo Goh,NYU,Engineering,5.0
+242,9ccf908f-64d8-4650-996c-09e4bda5caa7,Vik Lim,NTU,Engineering,1.0
+243,adc6bcd2-1499-4778-a5b9-f03a3c7c66b5,Mateo Teo,,,
+244,49951467-de03-4618-990b-7e9c83e74857,Owen Chong,SUTD,Health,4.0
+245,42ad32e2-65a0-4d29-8ad1-2ead4ee0d996,User245,Yonsei,Engineering,1.0
+246,bbf9e5e0-1e66-46a2-8be8-f7e55ecacdb1,Ethan Koh,SUTD,Business,3.0
+247,d4027926-3aef-4bdc-96de-f7370d7701cd,Sara Chong,UTokyo,Engineering,3.0
+248,1461de9a-502d-4ed0-baa6-486ff75d6a88,Hana Lau,NP,Business,3.0
+249,919b73f3-e7d8-448d-bc65-a40ef98b8510,User249,SIT,Science,4.0
+250,55e291cb-aa26-4f55-a28d-96be266f16e3,User250,NTU,Design,5.0
+251,03bd62bd-ca64-4e26-ae6f-0a46fc6f4f70,User251,UCLA,Business,2.0
+252,0b63d015-c20e-4347-ac09-c283ee0c4d27,Zane Phua,NTU,Health,5.0
+253,58f8d31a-0e9a-46d3-9054-d03e3e910b66,User253,SUTD,Health,1.0
+254,4843f392-136c-4db5-8814-1e8f1c4a11f0,User254,RP,Computing,2.0
+255,77df6d9f-c92a-48d8-a967-fb1a1e435888,Gavin Ibrahim,SMU,Info Systems,2.0
+256,0042517d-f06e-4902-96eb-2a528b6bbe51,Hana Yeo,NUS,Info Systems,5.0
+257,b85a6400-023a-4a91-adeb-3b699a2edb87,Daphne Singh,NYU,Health,1.0
+258,a6de9963-3d45-45cf-bda4-82f33674f8d6,Xia Phua,UCLA,Health,2.0
+259,7dd84e9c-4250-4c6c-a488-81ac070d6eab,Jolie Lim,UCLA,Science,3.0
+260,9806740b-8f65-4b90-99e5-3f556bcc7fc8,Sara Yap,,,
+261,56603d86-e6f4-48a9-8478-407bd91baa48,Zane Foo,NUS,Design,5.0
+262,2cf03c31-a3e5-4063-9aec-686792de3ff1,Owen Ibrahim,NP,Business,3.0
+263,141a56db-0edd-4b36-8bfc-b0dffa9531a2,Uma Yap,SMU,Business,5.0
+264,e4ead9c3-33c0-4d96-8673-e5b5bde75af1,User264,,,
+265,ef24bf16-a688-48ea-b9b2-206f998246be,Lena Sim,RP,Engineering,4.0
+266,aa5196aa-1a5d-4b7d-9aa6-ad427f41c7c3,User266,NUS,Humanities,4.0
+267,bb6368b5-cf2f-47e3-8946-2ddc4030995c,Sara Chan,UCLA,Business,4.0
+268,c507bfba-6b39-49c4-b65a-2ea1c49f2ab4,Aiden Yeo,SIT,Business,1.0
+269,73384bf5-65b2-4a69-95c3-3d5e28526ec6,Caleb Foo,SUTD,Info Systems,3.0
+270,3dbb0bf2-9008-4a40-b87f-35861da2cc46,Vik Rahman,UCLA,Health,3.0
+271,b6f47a6e-7043-45f5-82c0-b332b78a58d9,Priya Lau,TP,Health,2.0
+272,ba118cf2-a37c-446e-b2cd-c96dae933c0e,Yara Ho,UTokyo,Engineering,1.0
+273,270cf46e-4db5-4aa1-8923-4157306d6754,Lena Chan,RP,Business,1.0
+274,fe605bb6-b13d-4687-acca-eeaf56bfe810,User274,Yonsei,Science,4.0
+275,2229ee05-25c2-4780-9a12-a10033d11473,User275,RP,Design,4.0
+276,8a243e50-38f1-4434-a79f-8d65858f9cde,Bella Tan,SIT,Engineering,2.0
+277,0b7bc177-c150-4ea7-b4c3-118bf3bfe867,Caleb Sim,NUS,Humanities,4.0
+278,41cc6c36-6663-4a46-b784-3008bce00956,Sara Koh,UTokyo,Design,4.0
+279,6939961d-4642-42cf-9e0e-2edf5cf7709a,Ethan Rahman,SIT,Science,5.0
+280,eb23e4c4-232b-4261-aa99-54ebaa2cfee4,Tara Lau,SP,Business,5.0
+281,bc48c4b0-44f1-4713-9d59-09336f61fe50,Mateo Chua,SIT,Health,5.0
+282,e2654ace-0357-4c88-a71b-e786bb1f0e57,Aiden Lee,SUTD,Humanities,1.0
+283,9c048768-68ea-4389-9f4e-eae4418713ff,Xia Ong,RP,Info Systems,4.0
+284,313f49d3-f18f-47f2-9322-8a57db46d29b,Sara Foo,NTU,Engineering,2.0
+285,1e95ccd3-582a-4f20-accd-3a05372e9725,Isaac Koh,NP,Science,3.0
+286,c726a926-e92c-453f-997e-de5693c95b26,Ravi Ng,,,
+287,be361984-aa2e-4ca9-9b09-26b381dd3adf,User287,NUS,Info Systems,4.0
+288,48bdadb2-12b5-4af7-a8f1-c160ca6a6408,User288,SIT,Science,4.0
+289,1dff51b7-e8a1-4a23-964a-4c23a55dad10,Caleb Koh,SUTD,Engineering,3.0
+290,244d424d-4524-4e79-9bef-a0f3075d1ba4,Hana Goh,Yonsei,Engineering,5.0
+291,826564e6-f898-4362-b994-9f78338809ba,Farah Ibrahim,NP,Engineering,1.0
+292,36b1b92f-eb77-4bf0-949a-f3322cdee8b6,Ethan Foo,NYU,Computing,1.0
+293,8235862e-9055-4506-a649-14fd3136413a,Priya Ho,SIT,Humanities,1.0
+294,82611e97-81d8-4859-8980-7b45ee50e23c,Farah Goh,UTokyo,Info Systems,5.0
+295,c2a0dc27-1aea-4a9c-b566-567cd6fe43c3,Priya Goh,NUS,Health,3.0
+296,f2b91406-b079-4669-a724-dd68c09d9247,Sara Lim,UCLA,Health,3.0
+297,098653c6-cc67-4655-af3e-835a8e40cd1b,Bella Foo,NTU,Humanities,4.0
+298,ad350348-aa4b-4de0-98df-4db68a101a76,Quinn Lim,Yonsei,Design,3.0
+299,b821e4fd-70f6-4fda-9c50-7e2c18a52ffa,Xia Tan,SUTD,Design,3.0
+300,1c29af35-392a-4a3d-96e7-8fd9d3b00d07,Yara Foo,NTU,Health,1.0
+301,1bf19334-ffeb-4b90-98af-f9aad973fb6d,Zane Kumar,SP,Business,1.0
+302,335540c4-d4c1-4592-8e02-7d668cbfdbb6,Isaac Chan,SIT,Computing,5.0
+303,05444919-8d0f-43b8-b61e-2efb77610074,Farah Toh,NTU,Health,3.0
+304,75d3c080-8b7f-4666-b789-a16190cd32f4,User304,RP,Humanities,1.0
+305,8536d86f-4400-46c6-885e-18ab8c3e6a1a,User305,SUTD,Computing,2.0
+306,9f9e8311-553e-44b8-b0ac-928039417d55,User306,SP,Engineering,2.0
+307,82a542d7-596a-4735-bb64-39eaf30a2bc9,User307,Yonsei,Business,2.0
+308,1d805769-c125-4aff-b429-b0b07773429f,User308,NUS,Humanities,2.0
+309,aba94b07-82fe-4532-ab91-53454b5f6bf9,User309,SP,Health,4.0
+310,f24e4355-077c-40b1-89e3-af36a6abe05b,Quinn Singh,NTU,Health,1.0
+311,0c5a6f22-6e74-4f0d-b012-5683ae82353f,Quinn Ibrahim,TP,Science,2.0
+312,11bba910-451f-4ad4-8172-8db46ab637aa,Vik Ng,SUTD,Business,3.0
+313,946a9b0b-c47b-48ba-8558-fecaf8cd63ca,User313,SIT,Science,3.0
+314,a4877f25-a24e-41c9-b9a9-3ea36523a730,User314,NUS,Computing,5.0
+315,e2e981aa-4982-4a87-ad8a-04ea7bd6869f,User315,Yonsei,Computing,5.0
+316,cb9df1ea-e22f-4111-a17d-642e1d1fad2f,User316,SIT,Humanities,2.0
+317,43ce2f3b-beb2-46cd-be96-ec837f287716,Hana Lee,UTokyo,Science,3.0
+318,02840c4f-7f76-45ab-832f-76fe3c782823,Caleb Chan,,,
+319,03d01fba-ec9f-4f77-b07b-ab2f0b39fb5c,Vik Toh,NP,Engineering,1.0
+320,fb26fc89-68ca-4311-b6fe-5da201dc9ae1,User320,SUTD,Design,4.0
+321,37b20b8c-f697-484c-9bff-d4fe350debf9,User321,UTokyo,Computing,1.0
+322,b420fd8d-9c57-49ed-8ff6-4777544debc8,Yara Lim,,,
+323,e976fe73-b9b6-4cf7-93cf-cf2c35fe815e,User323,NUS,Science,1.0
+324,de05d769-ebe6-4a36-93e1-bd99d145ed93,User324,,,
+325,ac729310-ffb3-4889-955b-defac034e74c,User325,,,
+326,8ecece1c-28d3-4b2a-bd9b-f91f8773ad9e,Kai Ibrahim,NTU,Humanities,4.0
+327,b75944df-891d-4e8d-8fe3-5620505d61db,User327,SIT,Business,1.0
+328,073809a1-4377-49c0-8895-b0d0fbda5e78,Daphne Koh,UCLA,Business,3.0
+329,0ca2acbd-56ca-4a2c-a2c4-358ec57524ab,Daphne Sim,NUS,Engineering,1.0
+330,aa50718c-560d-4504-ab1c-42981cbfeb4a,Kai Toh,NYU,Design,4.0
+331,322b6481-212a-46e7-a701-038f85dbe28e,Vik Ho,SIT,Business,4.0
+332,5c630817-cce9-4a5e-99cf-34bc5369e656,Ethan Teo,UCLA,Engineering,3.0
+333,64bd6f99-d63d-45e8-910d-6022c8386f6f,User333,SMU,Design,5.0
+334,12153093-d924-469b-aee5-39c4d106cbc5,User334,NUS,Humanities,3.0
+335,27c10eee-70c0-48da-b113-67c0afc42846,User335,SIT,Humanities,1.0
+336,8bb5fa35-1093-4f59-ad81-22826127ebd3,Caleb Chew,NTU,Business,1.0
+337,4dda4e27-4424-497d-8561-89bf6b168e2c,Farah Rahman,RP,Info Systems,2.0
+338,a67b831e-ff39-4452-ad57-75446d10d9a9,Vik Teo,NUS,Engineering,2.0
+339,e8364e6a-55ae-4a2c-b1d0-8da025e981fd,Owen Sim,Yonsei,Info Systems,2.0
+340,67436b55-070b-41eb-abfe-c9055713b919,User340,NYU,Business,2.0
+341,13269be8-3fbb-45eb-8fb9-67957b99ae16,User341,SUTD,Health,3.0
+342,8dd17590-33a6-4a0b-88eb-0bbbe3f82637,User342,,,
+343,aa818247-be0f-4d13-8860-98301ccea5e5,Nora Foo,NYU,Engineering,1.0
+344,c0d79bfb-56e3-4379-8255-0424ed57b91d,Yara Goh,UCLA,Humanities,4.0
+345,617d4e5f-b36f-4b30-a65b-e8d199d53ec9,Aiden Foo,NTU,Business,2.0
+346,59ba237d-b841-4bdd-aa6c-0aa1bed6b987,User346,UCLA,Humanities,4.0
+347,c670b36e-f903-46eb-8ac3-4f75d4f24226,Zane Rahman,RP,Computing,3.0
+348,69c029e0-354d-4ec0-a9b1-e790d30a9c8c,Sara Quek,,,
+349,7e7e11ac-b40b-4605-9cf9-853ec22392c7,User349,TP,Health,5.0
+350,700ec43f-421d-4276-a27c-60ff6f6aa631,Hana Tan,UCLA,Engineering,3.0
+351,b9175999-bf07-4acd-97d4-f85ca1b38cf6,Xia Lim,SP,Info Systems,2.0
+352,d692b661-1f62-4d18-8ed8-53bf037a1a9f,Owen Rahman,SIT,Design,3.0
+353,5659c89b-fc73-4f9f-9354-f4dd7cc39018,User353,NUS,Science,4.0
+354,e83ea78b-066d-40be-9215-ca2915afcbeb,Mateo Sim,,,
+355,32184006-e074-452b-92ac-fc90ace02a03,User355,UTokyo,Info Systems,3.0
+356,d93ff74d-3c2a-43b6-8eb1-af09017f2a08,User356,SP,Health,3.0
+357,6146c1b9-6a6f-45c3-bc97-bad549a84d78,Xia Toh,UCLA,Computing,3.0
+358,f2fba931-f05a-46f8-abf7-382ace3b8c8c,User358,SIT,Engineering,2.0
+359,e8602fe2-6ba1-4989-9421-9c20f6207443,User359,SIT,Engineering,2.0
+360,f50b5cf1-6f44-467e-9319-fc36834d9230,Kai Wong,TP,Info Systems,5.0
+361,51979550-51fb-4ba7-8db2-76f00ad2394c,Owen Quek,NYU,Info Systems,4.0
+362,a2718a4d-cdad-4c5e-815a-f2556730af9c,User362,,,
+363,6d135078-eecf-44e9-952b-061ccda52e89,User363,UTokyo,Design,1.0
+364,f4ed6804-ced5-448b-87f7-6a95f58ab318,Caleb Singh,SMU,Info Systems,5.0
+365,cfb46f89-aa4b-4794-b0c9-6d764c8fdb21,User365,Yonsei,Engineering,4.0
+366,3093c0dc-774c-42b5-9134-54db006f474f,Xia Chew,TP,Science,1.0
+367,fe1e6188-eed4-43e2-8bf9-13b47eaf6b18,User367,Yonsei,Design,4.0
+368,f0c4173b-9e97-495d-ab18-b9b6cc68f43c,Vik Chua,NTU,Engineering,3.0
+369,2d23f403-aa51-45d2-9662-9e22d37b4d3c,Bella Teo,SIT,Business,5.0
+370,f518ce02-34a9-4c76-bc4f-4b9354e5cb0c,User370,SIT,Design,3.0
+371,1d73b853-576c-4284-b887-739ae41359ec,User371,,,
+372,f074b02b-398e-4b2c-9527-a545ade613a2,User372,NUS,Business,3.0
+373,74e7d5a8-987d-4659-b3a0-d7863cd811a5,User373,,,
+374,df7d1e14-da63-4e6e-8c7e-5fd5a92f799f,User374,UCLA,Engineering,2.0
+375,8dc241d5-1d60-406d-a10e-c7f104865165,Wen Teo,NTU,Business,2.0
+376,a1cc073c-6324-4b04-84a0-cac16fda1e00,User376,Yonsei,Engineering,4.0
+377,a174a950-0661-4b2e-afb5-b399f584ec11,Uma Rahman,NTU,Info Systems,5.0
+378,b73b86ec-9f82-422b-91e3-b7931b843ef0,User378,NTU,Design,5.0
+379,a911267e-6f52-4ca8-a0be-fb2a283cb93f,User379,RP,Computing,4.0
+380,dad01796-6b9d-4de2-aa71-7ba87b26f54d,Lena Foo,SUTD,Health,4.0
+381,00a8c510-940f-4a82-9a2d-ffb59a975819,User381,SUTD,Info Systems,3.0
+382,9a2e8e7e-cb29-48b6-b525-6e3e04792d45,Caleb Chong,NTU,Business,2.0
+383,8f53e7e1-6a76-4ee8-811a-43528f96b379,User383,NYU,Humanities,4.0
+384,5b82e72f-57fa-42b7-8606-a914799c892d,Owen Tan,SIT,Health,2.0
+385,e8ebefca-332f-488e-84c0-5c49ffa9f60a,Caleb Lim,SMU,Science,2.0
+386,46a9c9a5-1984-49ca-80f4-1c2a096e4770,User386,RP,Business,5.0
+387,d3e47866-225e-44c8-89a5-bee1773cb8dc,Ethan Ibrahim,TP,Computing,3.0
+388,2ce2b4e5-ef8d-485d-8a88-377fdd52e6dd,Hana Lim,UCLA,Business,2.0
+389,cb322229-66db-4048-8f9e-aff60513f1f3,User389,SMU,Info Systems,5.0
+390,49ac4607-9273-40c6-bd97-8e41a05fff2c,User390,NYU,Humanities,5.0
+391,ef056966-711c-464b-9d27-33cba51b6b1a,Wen Ho,UTokyo,Humanities,2.0
+392,3d18b5ac-fb45-4dae-a6e7-a574170ddcd1,User392,SP,Info Systems,3.0
+393,e7ab1b03-cd25-4d95-a421-9bea5fe3108f,User393,SMU,Business,3.0
+394,a178d938-6306-4a27-afdc-d483d111728b,User394,RP,Business,4.0
+395,e73d89cc-9aca-49c6-a58d-fedc64a9548e,User395,RP,Info Systems,5.0
+396,a3f366b3-d99c-4cef-8a78-574774505caf,User396,NUS,Health,3.0
+397,d2a247d0-49e7-4eb0-881e-df26e1cc7dda,User397,RP,Business,4.0
+398,a1b1c337-a292-4399-bc48-0cc40b4026ee,Kai Lee,NTU,Business,3.0
+399,3c0f3047-8849-426d-832c-8cb71865a686,User399,RP,Info Systems,5.0
+400,f3602469-792c-4f65-b0de-b097ee421a1d,Kai Sim,,,
+401,39054aef-ca76-4269-ad87-e385c2123830,User401,RP,Computing,3.0
+402,8237f763-d1a1-4c2c-9912-fa275c9d7ce5,Farah Phua,UTokyo,Computing,2.0
+403,12c55037-1617-4b06-9e02-2a0e52ab894b,User403,SUTD,Science,3.0
+404,859c7ab8-d171-48a0-8360-022821e55f9b,User404,,,
+405,f84d133b-3580-4e8a-8bf6-2555ae2f960e,Kai Phua,Yonsei,Computing,5.0
+406,0f0aed14-0232-47d4-9126-40816f36ccff,Farah Chong,,,
+407,52ce094b-8d4b-46c6-ba60-22daa02380c8,Nora Sim,UTokyo,Engineering,4.0
+408,748bd7aa-e452-431d-b051-961a7db5af03,User408,NYU,Info Systems,1.0
+409,dd94dde0-04a4-4d5a-9cd2-a67573f23f32,User409,TP,Design,1.0
+410,8406b689-a7e4-4545-ac5f-1ad13d481fdc,Nora Kumar,,,
+411,6efea645-83cc-4a68-90b2-19faf605b10e,Owen Chew,Yonsei,Science,3.0
+412,59aa6385-d968-49fc-8a4a-c2f77b07efd2,User412,NP,Design,5.0
+413,29a57342-e1a2-4aa6-b8d9-ef19dbf231c7,User413,NUS,Computing,3.0
+414,105aca54-ae19-4021-ba86-ea1227f6670a,Farah Yeo,SIT,Engineering,3.0
+415,96a69c6c-8c4a-4a9a-86bd-a8ddca7dc423,User415,SMU,Humanities,4.0
+416,07afb5b2-c3bd-49f1-a33a-3072cf23cbc7,User416,SIT,Computing,3.0
+417,289947bd-edb1-443c-b2ce-530d5a79ef98,Kai Chong,SMU,Health,5.0
+418,9fa8423a-3835-4841-8bec-edf4339221e9,Zane Yeo,NUS,Business,4.0
+419,b348cb18-500f-4ffb-adab-ffefc6f9a296,User419,,,
+420,9b721b98-68f1-463e-949e-d86de4b8ff89,Wen Kumar,NUS,Business,4.0
+421,d5a7308e-94b5-4a31-ba91-b15583983c69,Tara Wong,NYU,Info Systems,4.0
+422,75c18f3a-de49-4f05-a259-8ad60d431aec,User422,SP,Health,4.0
+423,3b42584c-44af-4ab1-b329-5c2923830839,Tara Chan,NTU,Health,1.0
+424,5968e7c5-885e-41fa-b5d6-3c041733e618,User424,UCLA,Business,3.0
+425,19101c64-6795-4067-98eb-69e2b6f1ac1c,User425,,,
+426,5e1e0d20-37c6-43e1-896a-4fe92915b3ab,User426,UTokyo,Design,1.0
+427,f4433d90-eeb2-415a-9fb9-b0298f48a02c,User427,,,
+428,0c026636-903f-4bbc-8068-d1edc125ea3f,User428,RP,Science,3.0
+429,9f6a7fe3-a313-49b5-ab78-4f425f395c58,Vik Lau,UCLA,Computing,1.0
+430,b12f3b00-d8bb-4c3c-b048-040b7251a07b,User430,NTU,Engineering,3.0
+431,99af4f0b-c4f1-45a0-8381-7ece179a03ec,Bella Quek,Yonsei,Health,2.0
+432,94eee916-175b-4c0d-a51e-1c525a2537c2,Xia Foo,UTokyo,Health,1.0
+433,7f85f227-8e12-4eca-8f6f-4adc87ff2ef5,User433,SMU,Computing,1.0
+434,7c7ecbba-ac5f-4878-a9c8-f39059cf8f04,User434,SP,Humanities,3.0
+435,d5007710-5762-4be7-bcf6-72665085cb3b,User435,NYU,Health,1.0
+436,504a37a8-9e89-4df4-9b76-128023e58abe,User436,SIT,Engineering,5.0
+437,8b7deb2b-36f7-46e0-8197-8a48ea9a0e2d,Bella Ho,Yonsei,Humanities,4.0
+438,b12d578e-8a29-4d16-9212-981042135331,User438,SUTD,Info Systems,4.0
+439,711ae540-c147-433c-88af-52125cfaf2e9,Kai Yap,NUS,Design,1.0
+440,6a708672-0d73-424b-80a4-b74435fb1005,User440,SUTD,Business,4.0
+441,fa1dd540-7517-4a43-a38b-671b823b850e,Jolie Ibrahim,Yonsei,Business,4.0
+442,a66fff78-8217-4393-b8be-604d18fe4f57,User442,SUTD,Health,2.0
+443,6f4ba123-7bc4-4ff6-b428-cbc5011bc7f4,Aiden Koh,RP,Computing,1.0
+444,f4d23e51-8d59-4bb5-bd19-69fe54b1b191,Ravi Sim,Yonsei,Design,3.0
+445,07caccda-052f-4242-a23d-e7ad15438a3c,Isaac Toh,SIT,Computing,4.0
+446,ad0d2670-fbb4-4c8f-8169-b653ec96b9f2,Vik Sim,UTokyo,Computing,1.0
+447,5e0f5db0-2ff1-4f6d-9f45-175162f4c959,Bella Lim,SUTD,Design,1.0
+448,a835faae-b5be-48e5-a81e-d6879451718d,User448,UCLA,Science,2.0
+449,12d20462-4492-41a9-98b0-4100c1990122,User449,NTU,Info Systems,3.0
+450,a67ee868-c055-4c60-9d1e-dd61506de4a0,Tara Ho,NTU,Computing,3.0
+451,722b08c8-b9cf-45a4-b34e-57d683204c6d,Isaac Chew,UTokyo,Engineering,3.0
+452,4b3adfd7-ce37-4ebf-a1a3-82685246afc8,Quinn Foo,Yonsei,Design,2.0
+453,c8166687-f32e-4ab8-8b29-cce00c5036a0,Ethan Lau,,,
+454,107c3132-50f1-4344-81d3-8c937f138cc7,User454,UCLA,Health,1.0
+455,024ad68e-c5d7-4dca-8169-1909b05d7402,Uma Lau,NP,Info Systems,1.0
+456,598df10a-61f5-466f-b392-1dae7e50729f,User456,NTU,Science,1.0
+457,60fc566e-24d2-4400-8254-b2a0bcbfeb89,Aiden Ho,SUTD,Health,4.0
+458,570666c6-602e-4560-a5a4-eb7d787f4696,Uma Ng,NYU,Computing,4.0
+459,9e6dd1e4-9353-495a-985c-3ea84cb75514,Caleb Goh,SP,Computing,3.0
+460,5cd01cc3-b643-4e8e-9f71-b7298e45a09f,User460,TP,Engineering,1.0
+461,d3db3aa3-de0e-4332-8fb4-a13b5ca32571,User461,NTU,Science,3.0
+462,ea226713-4d31-4c17-99e3-97fa37cb22ef,User462,NP,Business,5.0
+463,c78358f8-a3d9-4167-b250-a74f40c21792,User463,SMU,Engineering,2.0
+464,b7dd2e20-8693-4506-9584-4bcdd00b248a,Kai Ho,NUS,Science,3.0
+465,562a2a9c-8a75-4d23-8994-d2030064ac81,User465,NUS,Humanities,3.0
+466,14eaaab8-f762-4352-b2d6-e675daaa210a,Aiden Chan,TP,Design,2.0
+467,d2e9e5d6-eaae-43fc-b67b-147680f4015d,Xia Quek,SP,Info Systems,3.0
+468,6ee32adc-79e6-4a73-a904-3ff01024b85b,Jolie Ho,NUS,Science,3.0
+469,8f1086c5-845d-429b-a5c7-abd758a17c08,User469,TP,Science,3.0
+470,06bd1c26-b39f-40e4-b77f-738720294aaf,Hana Ong,NTU,Humanities,4.0
+471,0a5ff29f-4191-4b8a-b4af-94b39729bf31,User471,SIT,Engineering,3.0
+472,aeacbbaa-fde0-4c77-9937-a014ebbecfe7,User472,NUS,Humanities,1.0
+473,1d5d9a4a-9e6d-4543-8165-6f26b51b3cb6,User473,NP,Info Systems,1.0
+474,ad06a320-a539-445f-b904-bff07dfc8c89,User474,,,
+475,e7c1f15f-5f9f-4153-abd6-c194bf4a31e0,Gavin Teo,SMU,Info Systems,3.0
+476,11a3a3d3-6ae3-4368-9238-bc6eb6ed0a9f,Isaac Lim,SUTD,Health,5.0
+477,93a87863-1c99-492e-805d-6669c0f8b008,Uma Wong,SMU,Humanities,1.0
+478,24369f9a-de30-42fd-ac87-2927f1cf5a01,Jolie Koh,SP,Info Systems,1.0
+479,144b9524-051d-4298-9503-436578d7682e,User479,UCLA,Humanities,4.0
+480,6d64efa2-8ccc-4e94-b716-0b32e9cb114c,User480,SUTD,Info Systems,3.0
+481,265a93fe-4a08-48bf-ac49-6873a4fdbb92,User481,NYU,Humanities,2.0
+482,74dfbf23-29f6-4a48-a6cb-5a971bc313d4,User482,,,
+483,9cc6fed5-1c40-4478-b4b1-5ee1c77f873e,User483,,,
+484,71dd6633-b40b-4dab-9901-d0f37860f7e3,Farah Ong,RP,Design,2.0
+485,e43cab89-b176-4945-baab-b3af2bb698fd,Aiden Quek,UCLA,Science,4.0
+486,460f9ace-1573-47ee-ac0b-d26cc5e3e001,User486,,,
+487,76b4298d-0db9-41af-80bf-228b9ced3e8d,Vik Phua,UTokyo,Design,3.0
+488,b7d7c62d-daee-4df8-8de7-5ee9f0e87e8d,User488,SUTD,Humanities,4.0
+489,3b4a7c12-ee33-4de2-ac95-52d032b8be8a,Owen Ng,NUS,Humanities,2.0
+490,2514d344-bc52-4430-b526-dac2c3b8ea3a,User490,NUS,Info Systems,3.0
+491,2d59e8b8-9587-429d-b85f-76c7204c0f4c,User491,,,
+492,b5eb62ed-f740-4e9c-afa1-0ddebe9d3d98,Ethan Chua,RP,Health,5.0
+493,4a55182b-4e06-4265-a621-4c2ea723bfcd,User493,SUTD,Design,2.0
+494,4ec9546d-0424-4f37-a5c8-9574ef53c24f,User494,SP,Engineering,2.0
+495,43dd0b81-36d5-4c5e-9582-c7df42ed9166,Yara Rahman,SUTD,Science,1.0
+496,db6dba56-a828-429c-a87a-6662327d708c,User496,Yonsei,Health,4.0
+497,18f882f8-ae4f-4f1b-bd88-ef7419e31f5a,Zane Sim,NYU,Health,1.0
+498,7ea925e0-be84-493b-bd56-4b05930c377e,Quinn Koh,,,
+499,675d3f9c-f754-47a9-a6a0-75c87060fd37,User499,SUTD,Science,2.0
+500,41126f98-3b1e-49c5-ba33-d00047872e36,User500,TP,Humanities,4.0
+501,2edcdce6-1474-464b-afda-d4fdbff4fa96,User501,NUS,Engineering,1.0
+502,50d1d82e-1881-4f22-b184-9921bf0d4983,Quinn Chew,,,
+503,56509f8b-3eae-4644-809e-1f14b97982e7,User503,TP,Design,5.0
+504,97ef0bc6-4ab6-40af-a1b5-b843401a4859,User504,RP,Science,3.0
+505,ab8bcf4c-2897-41a5-9aa5-9a2a5ad7e24d,User505,NP,Humanities,2.0
+506,facc82d8-d434-41b7-8c19-95093d5f76eb,User506,SUTD,Humanities,3.0
+507,411c4cee-4b24-4d72-a7b4-e42f4978dd61,User507,,,
+508,d03d7f34-262c-4915-87c9-a65a441c287e,User508,TP,Humanities,4.0
+509,fe0163a1-5cbc-41bb-9836-408267a624a5,User509,UCLA,Humanities,3.0
+510,0098fa44-f1a7-4f12-864d-7468d0822df4,User510,SIT,Info Systems,5.0
+511,c8ba1588-7b9d-4f2d-8a36-fcaf7b489101,Wen Toh,SUTD,Health,5.0
+512,60f2f453-ee9e-48d2-9037-819c746959dc,User512,Yonsei,Engineering,2.0
+513,f9923ace-7a00-429f-b3fd-249facf62b8e,Wen Wong,NUS,Health,4.0
+514,775e2cc8-ef5b-4a2d-84ee-4d8698866f58,Gavin Ng,NUS,Science,2.0
+515,78f82bd9-4eb1-4160-bcf7-d47a4cdece89,User515,Yonsei,Computing,5.0
+516,27ccd9e1-255e-4f76-bab4-3ce3192169be,User516,SUTD,Humanities,2.0
+517,611ab7aa-3ab5-4dc4-98cb-dacbc5eeab22,User517,SUTD,Health,2.0
+518,eb8bd358-04b7-4816-8032-0f76c4499e1e,User518,RP,Info Systems,4.0
+519,7654703d-8e2c-4229-82ec-e261408cf63a,Xia Sim,NTU,Engineering,4.0
+520,f7abc354-ea9e-470e-ac1a-ece42a6b858c,Zane Koh,SIT,Info Systems,1.0
+521,6891f661-c1cb-489c-bcba-15b02fb5b21f,Jolie Lee,SIT,Design,3.0
+522,2032bd9d-d9dc-4485-8972-d56d6cf58ab0,User522,NUS,Health,2.0
+523,2242b33b-1746-450f-b1e3-07abe06e6cd1,User523,NTU,Science,4.0
+524,e61bca70-6737-4d55-9b78-0437b1aa59de,User524,UCLA,Health,3.0
+525,0dd922bc-2d41-482b-a5c9-beb52c80d162,Hana Singh,SUTD,Info Systems,5.0
+526,6fa59307-909b-4795-81c1-9180c4f7eb0b,User526,NUS,Engineering,5.0
+527,3145acdc-9e8b-45ef-9794-2b5c0accc32d,Zane Singh,SIT,Science,4.0
+528,bf3ca4ea-cdd1-43d4-aef1-1237d3ed41fc,User528,TP,Info Systems,4.0
+529,c1a0b9e8-0d4c-4cd0-b547-c1e20e82b6f1,Yara Quek,Yonsei,Engineering,5.0
+530,5360596d-f842-4d03-93dd-5b1f390a099f,User530,SP,Business,1.0
+531,027ece2d-4c83-402e-95d4-46a6550fa3a9,User531,SIT,Design,4.0
+532,d01ccdab-2933-4049-b340-768a9cefd396,Quinn Lau,SMU,Science,4.0
+533,5652bad3-c65f-40d2-a1fb-03dbef1361c2,User533,TP,Info Systems,1.0
+534,e282c390-8c1b-4f12-b687-b49834bea373,Nora Tan,NTU,Humanities,5.0
+535,e1ad3f93-e41d-498b-9ba9-524309d6d463,User535,,,
+536,dbd4b7b4-7735-46ff-a2b7-4cca350debde,Xia Ho,UTokyo,Humanities,4.0
+537,8404cc67-139f-49ec-87b5-15bf220d35e4,Ethan Phua,SP,Design,2.0
+538,64ae683f-dc2c-4db0-8c05-5abc0b09c48c,Daphne Teo,,,
+539,f4615740-eab7-4758-8b5e-a0d19ac33021,User539,SUTD,Science,3.0
+540,ea72c419-854e-4c12-8e4b-d6758cdfc475,User540,NTU,Engineering,3.0
+541,b8c265d2-59a4-4125-b464-48964e88c59d,User541,,,
+542,f75877ea-2d39-4f65-a541-60f1c6514070,User542,,,
+543,990474d3-b0b4-498a-91ec-066cfbc581a9,User543,SUTD,Design,5.0
+544,64f09505-ea6f-4307-8269-ad65c5cad793,Vik Chong,RP,Engineering,5.0
+545,0403b78d-a9b0-44e3-b86b-a346d9545a20,Daphne Yeo,NTU,Computing,5.0
+546,58794b7a-95c1-425b-846c-9417fc2d16e0,User546,NYU,Humanities,4.0
+547,5a4222d6-d942-480b-9cdf-77536b9f1e4b,Bella Ibrahim,UCLA,Humanities,1.0
+548,2bb91e58-4455-4228-94df-32b03d75d6ea,Lena Lee,UCLA,Health,5.0
+549,8ad2e1dc-b1fb-4c8d-a111-a59d5e0e70c8,Quinn Ong,RP,Computing,1.0
+550,299f1d10-a934-453f-b063-a9e7a81060a4,User550,UCLA,Computing,1.0
+551,1f61aa4e-3727-4534-9fdf-bd77142c6680,User551,RP,Computing,1.0
+552,732f13a3-6a36-4e7f-9776-d54fc93a5c25,User552,Yonsei,Science,5.0
+553,91ce4a79-f613-47df-b509-3cd234198008,Caleb Lau,NTU,Engineering,3.0
+554,32724147-4cd2-423f-92ad-5b9b8010a153,Tara Kumar,TP,Business,2.0
+555,9348b444-f634-40f6-9c3a-f89d5af1152f,User555,NP,Humanities,1.0
+556,40da7413-75f3-4b72-a905-32bc8c680cce,Owen Foo,RP,Info Systems,3.0
+557,bebfe232-e00a-45b4-abbf-1c5fad62521b,Zane Tan,NTU,Humanities,4.0
+558,2ce5e1a8-bae9-43e1-a345-4fcaa0bc6701,Gavin Chong,SUTD,Business,5.0
+559,62bafd30-cccb-4755-80a4-5d14cd25e66d,User559,,,
+560,27eee8b9-b3b7-47f0-bc6b-9337869abc3a,Wen Tan,NUS,Health,3.0
+561,c036eef8-5428-45ca-8c62-5a61a6af0a57,User561,NYU,Engineering,4.0
+562,712f9cbe-3053-4fd8-b644-b0d0c2078e3d,User562,NYU,Humanities,5.0
+563,9a08b75c-9923-4fd8-a952-966bea5d0b29,User563,TP,Computing,5.0
+564,7d03dfd1-3aac-417f-bb3d-0a1178c816a5,Gavin Yeo,SIT,Science,2.0
+565,c0656b61-a130-4512-b1a2-94d6d6774827,User565,SIT,Health,5.0
+566,022737d5-d3d5-4526-b2a6-9fc448a394d3,User566,SUTD,Humanities,3.0
+567,f183101c-c6ed-41e3-aac5-d530d6d42f9b,Mateo Lim,NUS,Design,5.0
+568,dfb97066-3337-43ce-a6e7-c595e8067cda,User568,NUS,Engineering,1.0
+569,122bcda5-3bcf-4a09-923e-faf39ca9632c,Lena Chew,NTU,Humanities,1.0
+570,dcab5f56-4eca-4622-93e1-d88a55d0ba6f,User570,NTU,Science,5.0
+571,18de2eac-8da7-4665-aeea-f74fcc06c564,User571,Yonsei,Design,4.0
+572,24957c2a-2472-4e60-afc0-662425ff0616,User572,NYU,Business,1.0
+573,1cb146b1-2884-4af2-ac18-600794a7d6a2,Quinn Chan,SIT,Business,5.0
+574,c2ff7ee8-13ea-4cd5-bb96-e7d3d74a6aa2,User574,NYU,Design,1.0
+575,5a96f579-3c7b-4325-b98e-fa9d0312c178,User575,NTU,Business,4.0
+576,63209851-b6af-48c3-ae1b-27bcb393e4d8,User576,NP,Business,2.0
+577,e061c37f-f8f6-482c-86c7-b72e2888b34b,Gavin Foo,SIT,Business,1.0
+578,d3554b8b-d424-48be-93de-c79492e6b60f,User578,NUS,Computing,5.0
+579,b58ef21f-72b6-43e6-bed2-07e6a674d711,Yara Wong,NUS,Info Systems,5.0
+580,d3d76929-9860-46c5-87e3-9a83696501e3,Daphne Kumar,NP,Engineering,1.0
+581,f34ef5ba-5a35-4f99-a3ba-e176c7023cff,User581,NP,Engineering,1.0
+582,5816d3fe-187c-44c4-91e2-ef76329a4626,Hana Quek,SP,Engineering,4.0
+583,52b06148-fb7e-4b1b-b3c3-9ca50e149657,User583,NYU,Info Systems,1.0
+584,58647cf5-07ea-4f1f-a931-d88c5027777f,User584,UCLA,Design,4.0
+585,c121e67b-7be4-4187-8cfa-45aabfb993b9,User585,UCLA,Business,5.0
+586,ace1f3aa-fb7f-4b8b-a43b-c641c2a61fb7,Priya Yap,RP,Design,4.0
+587,1648e046-ecd0-4797-9037-3584d8084cf5,User587,RP,Computing,2.0
+588,ea2b2f13-928f-4a99-8432-0e695724003d,User588,TP,Business,1.0
+589,1ae69a6d-ba7c-4bae-9978-a3c64b6351ce,User589,SMU,Engineering,4.0
+590,310fc5e0-7d9b-49c8-898f-362d83da8b9b,Caleb Chua,TP,Humanities,1.0
+591,4bd13d8e-7cfe-4bb8-9e9f-f7024e7e6fa1,Wen Chan,SIT,Computing,3.0
+592,06ad558a-80be-4735-9639-2044e8d0e56c,User592,,,
+593,d2951148-2ab6-4c37-829c-cfe884df2b3e,User593,SP,Design,3.0
+594,16ea8849-885c-41d4-89d9-4242c88883a9,User594,UTokyo,Humanities,4.0
+595,dc3eff6f-c1cd-462f-a56a-487efa9b3d6b,Vik Goh,,,
+596,b27e2f40-4524-4afd-b971-5fdf7cafaccd,Tara Singh,TP,Humanities,2.0
+597,a4d547cc-97d8-4e64-9c32-0d917f1623a5,User597,Yonsei,Health,4.0
+598,f411cf92-556d-4c8c-9105-d9bcaf857cc6,Jolie Chua,TP,Engineering,4.0
+599,fc88cfe5-9d7d-4a56-b5cd-d6c5ed8846a4,Yara Kumar,NUS,Business,2.0
+600,6d8432a3-f156-42d2-9c68-7b4679ca825e,Owen Kumar,SIT,Engineering,2.0
+601,180a9184-231f-4cf6-bf91-89c71dd4045f,Lena Chua,NTU,Science,1.0
+602,62d66235-cd92-4665-96bc-2fe960e82c4a,Vik Chew,,,
+603,0354f8ff-5abf-482d-8e78-f0edcc573377,Nora Yap,TP,Business,3.0
+604,fbbb8f88-9057-4df9-ba0a-c0c1b5c74a41,User604,SUTD,Science,2.0
+605,276e2fd6-7e9f-4b5d-a4f4-539fec0feb00,Mateo Tan,NP,Science,1.0
+606,09cb8809-9197-455f-9115-542f529813fe,Caleb Wong,SMU,Info Systems,3.0
+607,8b7e956e-072e-408c-b927-17c16565cad8,Mateo Ho,,,
+608,f0fabe71-c104-4040-9ea2-00c228bf7286,Uma Chong,,,
+609,88250ab4-9d20-46dc-84bd-77f027685694,Uma Chew,NUS,Business,3.0
+610,3b256671-c1f8-49cd-b2b5-9ca26322b007,User610,UCLA,Info Systems,1.0
+611,a4eafca6-02bd-4b78-a28e-7103146cf609,User611,SP,Design,1.0
+612,520d5645-d980-4159-aa13-a8cc9cb99aa3,User612,SIT,Science,1.0
+613,19aeeb3c-9e45-48d6-b68b-90c7020df550,Nora Toh,,,
+614,635ce697-676b-426b-8d38-59cd448125c0,Isaac Phua,SIT,Science,4.0
+615,6f4d7c62-4fef-4ccf-b992-aa03a2007a5f,User615,SMU,Humanities,2.0
+616,e8da888d-1b6e-42c0-b985-c26982ab509c,Daphne Toh,SIT,Design,1.0
+617,bd4a6365-86f8-4297-ba8e-20896ed2a68a,User617,TP,Humanities,1.0
+618,aabe2563-6a59-49a0-be0c-b8e63464378a,Jolie Rahman,RP,Business,5.0
+619,21f7942d-572c-44ca-9762-cc06c46a514e,User619,SUTD,Design,2.0
+620,a890d1b9-0315-41fe-a7ee-b47adba2a706,Xia Singh,NUS,Design,4.0
+621,b89088ac-ee85-4bae-aad7-f44ab2e2cdf7,User621,NUS,Science,3.0
+622,e27dbb0d-ed77-4819-b28b-3734627b3d8b,User622,,,
+623,f8c39404-078c-42c6-b60a-1fd5d163a923,User623,Yonsei,Health,1.0
+624,da9d1fc6-fe14-4e97-9a2e-2f567ec576f1,User624,,,
+625,2b8d1f71-cea5-43f8-b949-4421fcfba639,User625,TP,Computing,2.0
+626,936a7de8-259e-4622-95ff-f12fec115173,Daphne Chua,RP,Humanities,1.0
+627,adb04f23-31ca-46b7-8c24-228ce668caf6,Sara Sim,UTokyo,Humanities,4.0
+628,5ba24c5e-f978-46e3-96eb-321fdc8d1753,User628,NYU,Computing,2.0
+629,6a37493d-5be1-43c9-ba12-eeea548257f4,Bella Goh,NP,Info Systems,3.0
+630,6637f006-e94c-4dd9-8213-509607fcf076,Ravi Chong,SUTD,Science,1.0
+631,6dbdc8d7-7734-4523-8602-27357a854996,Zane Ng,TP,Computing,5.0
+632,a6981975-14f2-4c93-b416-efff302cd393,Priya Toh,SIT,Design,2.0
+633,4f0e5fd9-4006-4ff2-a250-13ba6e38c2ec,Vik Singh,NTU,Humanities,3.0
+634,fea54ed2-40a4-4c36-8d6f-8a4f6edc9fdf,Owen Lau,UTokyo,Business,5.0
+635,50a0f680-3781-4909-b75c-70a43ae50c40,User635,,,
+636,e3e90f3b-a2d2-4773-8f93-335b10546bf8,User636,NUS,Info Systems,4.0
+637,05737b0d-93d6-44d4-af20-066269bb88e6,User637,NUS,Design,4.0
+638,035c6b67-3c97-4241-8961-43c1573c269b,Priya Koh,NUS,Engineering,5.0
+639,c7421278-6276-41df-8694-40d646f42e20,Gavin Quek,UTokyo,Business,1.0
+640,0a7f2fe0-cac9-40de-9680-8f070c4a6826,User640,SUTD,Health,5.0
+641,dfa5d92d-dafb-4bc5-8506-496e546438d5,User641,SUTD,Science,3.0
+642,a5646389-61d6-45f2-b129-eca940459510,Vik Chan,SIT,Info Systems,3.0
+643,05a28727-3254-4274-8dcb-61fb51411de0,User643,,,
+644,ffaf138f-ade2-460d-9451-d88db6b8b24e,Hana Rahman,NP,Engineering,2.0
+645,9d10f9f2-eacc-4885-88bd-b046590f86aa,User645,UTokyo,Info Systems,4.0
+646,4ea9e69a-0df5-4785-a334-16f50d46359b,User646,UCLA,Health,5.0
+647,a7842e6d-d521-4cd3-8ef4-de96a65bb561,User647,NTU,Engineering,4.0
+648,4ddcb024-5c8f-4414-926b-ef05249d43bc,User648,Yonsei,Info Systems,1.0
+649,e13c6587-c762-45dc-9414-0bc0d3037f6d,Aiden Chew,RP,Business,3.0
+650,2ce3913f-c2ed-4375-996f-6666a28ac94f,User650,NYU,Health,4.0
+651,ed460ce4-4dea-4f11-a819-117760d4ac66,User651,SMU,Science,2.0
+652,4c585870-a06d-4e04-95db-17d3841fd6c7,User652,Yonsei,Computing,4.0
+653,b9818257-325b-42b5-a783-f62156e33c8c,User653,,,
+654,47911c91-915c-44c4-9ef2-01be84311459,Kai Chan,NP,Engineering,4.0
+655,da09f68a-2d4f-462a-b66a-9d76f0b26d8d,Bella Yap,NUS,Science,1.0
+656,1e7e301a-6ff1-4e90-a05e-031222fa64f8,User656,Yonsei,Business,3.0
+657,be59ac13-4e59-4ae0-95ca-3a2e4f68bc8f,Farah Chua,,,
+658,d78b4938-438b-47bf-b709-71475ecf5efa,User658,TP,Computing,1.0
+659,f6974410-63b0-4365-bf98-ede768c968c0,Nora Ng,RP,Computing,3.0
+660,62af2365-0933-416e-8513-241b12ae2c2d,Tara Koh,SMU,Humanities,2.0
+661,8609620e-6df5-418c-80a5-eb8def38783b,User661,NUS,Engineering,5.0
+662,cc8ce064-f5dc-4478-91e3-158e773fa7b7,User662,,,
+663,7d85db07-2e6e-4afe-a86c-8b2492155f2d,Xia Chua,TP,Computing,5.0
+664,60dc298d-fcd1-4e6d-af32-c7d91fa85d82,User664,SUTD,Health,3.0
+665,d053a818-cf63-465b-ac47-96c7e56906bb,Ethan Toh,UCLA,Computing,3.0
+666,6c326878-6e12-4482-8e29-713f313a9e13,Owen Phua,SIT,Science,4.0
+667,796f9a80-1e75-4bd5-bc96-082638e79174,Kai Singh,NUS,Health,4.0
+668,3486c1aa-88c4-41a3-a060-80648b6e2b92,User668,SMU,Science,4.0
+669,f60a7e7e-44f3-4120-9525-71e4dd6c37ce,Tara Sim,NP,Design,4.0
+670,54ea43c3-012f-4303-93ef-1e51bc90fa7c,User670,SP,Humanities,5.0
+671,22edc775-eadd-4134-bf35-f4a9e537181e,User671,NTU,Science,5.0
+672,b0297916-130b-4adb-87a3-74a4aeb6bdd2,User672,SP,Design,1.0
+673,45665e65-17a5-4c17-be8e-60b3538ff938,Hana Chua,SP,Computing,3.0
+674,7ac889f9-9e3c-4843-9a12-8faf86fe84d0,Mateo Toh,TP,Business,3.0
+675,69dc9651-c498-443e-b363-3b3b2f9b2d93,User675,RP,Engineering,3.0
+676,7dfc9fb7-9266-494a-b4de-7e1d8b1ca438,User676,,,
+677,100ae3c9-d35a-4077-81dd-a1b9a38e9a07,User677,Yonsei,Computing,3.0
+678,a51c757a-8968-4602-938c-eb35704ff159,Uma Quek,SUTD,Business,4.0
+679,9c8eef96-4b17-41b9-bd2d-f5d5bbbddca3,User679,,,
+680,624a3101-0584-4222-b2ee-f56c870c1d6b,Bella Ong,TP,Engineering,3.0
+681,291a75b2-b1d9-4364-ac7b-eeb37169e9e2,User681,NTU,Computing,2.0
+682,2f0fc1eb-0a2f-471e-a560-e7ac3650292e,Priya Rahman,SP,Business,3.0
+683,edbc830d-5c24-4bad-805c-11efe1edcf4d,User683,UTokyo,Health,5.0
+684,2fd25093-5ba1-44ba-8e17-80fc9daf032c,Caleb Ho,Yonsei,Engineering,2.0
+685,3c9adb45-fdce-44b2-8f71-5e796d37a167,Ravi Goh,SP,Business,1.0
+686,e5fba813-2512-4945-8805-9ce9a1c71f8c,Uma Chan,NTU,Computing,5.0
+687,6e2c104a-88a2-46c2-a73a-fc9787fade44,User687,NTU,Computing,1.0
+688,853bbad0-e303-46b2-8591-47ca02451198,Tara Chew,NUS,Engineering,4.0
+689,bc0a7e3a-8732-4ffd-8811-c53c101d6fae,Ethan Chong,UCLA,Design,5.0
+690,a677eaee-9ac2-4e82-a0f1-5065c6f79b4f,Mateo Yeo,TP,Science,2.0
+691,26cc8afb-1df0-4f6e-80c4-ca95e4254dd8,User691,NP,Humanities,2.0
+692,ecbf36d0-6966-4e6d-a298-cd53ff331b97,User692,UCLA,Science,2.0
+693,02f4f5cc-7f4a-4c10-a61a-b9adae6c6d26,User693,Yonsei,Health,1.0
+694,e7b9b7b4-0d1f-4223-a700-8da9b47c923b,User694,UTokyo,Info Systems,1.0
+695,8f0efe0d-11fe-44cf-b88e-9ed3e83d5c51,Mateo Rahman,NTU,Business,1.0
+696,200ca17b-4f04-486c-975d-d6d00f71981a,Ethan Lee,RP,Humanities,3.0
+697,1dddae21-64d7-477e-8e9d-a98dc843a2e3,User697,,,
+698,542c3f62-34aa-4e8b-9891-b5b9239a009a,User698,UTokyo,Info Systems,3.0
+699,1cd72d2d-4a4c-4c4d-a577-4f1f2ca4b4dd,Yara Chua,SUTD,Health,1.0
+700,efc3febe-39a9-43b2-915e-8980b953d28b,User700,SP,Humanities,5.0
+701,08043633-c137-41ac-9a71-0e3189467e5d,Wen Chew,,,
+702,ceb24e29-1db3-4501-922a-441486d5dc2b,Ravi Yeo,SIT,Engineering,4.0
+703,7e34d396-0729-46f3-9f8f-98399f77f214,User703,TP,Info Systems,1.0
+704,d46070d3-01be-4590-845a-74a8c1be0aa3,User704,NUS,Health,5.0
+705,2e149d4d-a2ef-410b-ac04-cf86dedb4650,User705,,,
+706,c1798dba-1d2a-4f9e-863d-cad686bfe229,User706,SIT,Engineering,1.0
+707,a9f2458e-95ea-4058-addb-4a980470efab,Nora Singh,SIT,Computing,3.0
+708,7ff85baa-7ee9-4a18-944e-ccc88bb923ae,User708,SUTD,Science,3.0
+709,b8cc6d55-4893-46ea-b87e-91a1f39d7bf9,User709,SMU,Design,3.0
+710,b22e92e7-249b-4a3c-a3fd-8a04e413d3e0,User710,TP,Business,5.0
+711,8cecfe0b-209d-44a3-859f-84af5f115593,Uma Ibrahim,SUTD,Design,5.0
+712,31edd6d6-c764-4b20-ad62-e7aa2d641240,Bella Chong,SP,Info Systems,2.0
+713,48346296-1f43-4309-8732-e7c4eb329eea,User713,RP,Design,3.0
+714,d4e3c7bf-841d-4342-9859-73f4cb62a16e,Vik Wong,RP,Computing,5.0
+715,ffb4e0cf-cd14-4f72-84a6-ed5d7236c3ad,Aiden Rahman,,,
+716,e71b39bb-a9a3-4f40-bee7-18779877d527,Yara Koh,TP,Business,4.0
+717,2ea7b2d6-2f03-4b2c-a180-dbc142b521cd,User717,RP,Engineering,5.0
+718,6eeb13bf-6a58-41ec-bb0a-cb238be80371,Nora Ibrahim,UCLA,Science,3.0
+719,9fbb9f41-03e0-40d5-86da-3264e4f2d59e,User719,NTU,Humanities,2.0
+720,82f52717-98ad-487b-8b69-85649c451a90,User720,UCLA,Humanities,3.0
+721,971c875f-f979-4891-890a-9882b95aa511,User721,Yonsei,Science,5.0
+722,898af06b-afc1-4474-a6fd-aae53f473d16,User722,SUTD,Humanities,5.0
+723,25e541d4-473f-4ef3-9708-42bbdd812f7e,User723,NTU,Design,4.0
+724,70502d62-fc39-44ff-8f00-82e5c5b4a649,User724,SP,Science,4.0
+725,65a765ca-c8fc-4861-99d9-2e3d5ba2fc30,User725,SUTD,Computing,3.0
+726,0930b869-38ed-4b17-a4b5-73ac2b5bbfc1,User726,RP,Health,2.0
+727,178a19b0-6eea-4def-a330-06ce8347425c,User727,Yonsei,Health,3.0
+728,c6fd6151-0181-4924-8a55-afd575a81c23,User728,RP,Computing,3.0
+729,775cd558-34f9-448f-8f93-d8e2155c5210,User729,NUS,Health,5.0
+730,894fcd18-3da4-49d9-a92c-22be40036dec,User730,SUTD,Science,3.0
+731,4b2eae65-fd93-4bfe-8253-70138014e684,User731,UCLA,Business,4.0
+732,f72383de-4652-4e91-9252-ce4e04b1cc34,User732,SUTD,Health,1.0
+733,9fc184ee-b8dd-42f4-b010-6b44846fae54,Farah Sim,RP,Business,4.0
+734,59c0009a-08e3-48f6-8cbd-f511be93a36d,Aiden Ong,UCLA,Business,3.0
+735,a2789ed5-cd61-4807-8755-12bc3efe30d0,User735,SUTD,Engineering,5.0
+736,2bd4bd0f-35a7-4de3-a450-9342731a87d3,User736,NYU,Business,3.0
+737,54c180c5-cf3f-4304-a532-62896e4b4054,User737,SP,Humanities,3.0
+738,838566d9-db2d-407d-9901-bc104622bab5,User738,NTU,Info Systems,1.0
+739,6e216299-6a2f-4b40-852a-a563157dfcc5,User739,SP,Science,5.0
+740,4e5885e2-ab0b-47a0-911f-14a4d5e99ca7,User740,NP,Health,4.0
+741,b7ea134a-6387-4635-9aa9-79398ba33fcb,User741,SIT,Health,5.0
+742,07b4bb90-4d6f-472a-a0e2-be35950869a2,User742,,,
+743,e82265dd-e82b-42f6-83b1-3ce8faf2c19a,User743,TP,Design,1.0
+744,25094e5d-5609-4ed7-b262-675ae649814b,Farah Chan,SIT,Design,2.0
+745,710d043f-e6f2-482c-bfdd-17d561395ef7,User745,,,
+746,a345e3e3-c6b0-4c03-8eaf-ee89065ead9b,Mateo Phua,Yonsei,Health,5.0
+747,f0f4de61-1df0-456e-8246-8dbcb28eddea,User747,SIT,Humanities,1.0
+748,0bfe0f65-4dbd-4619-89c5-16af96f4f695,User748,NTU,Design,3.0
+749,cb6cb687-b21f-4b49-97e3-432b9950f55a,Uma Toh,SP,Health,3.0
+750,9e0b4eb3-caae-436d-ab23-e4b75869a0aa,User750,TP,Design,5.0
+751,174102c3-48fa-4d28-84d6-629eac5583fb,User751,UCLA,Business,5.0
+752,40c6c1b8-96be-4050-a2cf-7ecc3ef6019a,User752,NP,Business,5.0
+753,944edc81-eca6-46e7-bc22-52f997b76b03,Nora Quek,NYU,Computing,2.0
+754,1576ec47-3f00-4341-af7e-fbd6180efef1,Caleb Ng,SIT,Design,3.0
+755,2abcc879-4755-4ab6-8d8a-b19d9cb9cd4f,User755,NYU,Science,4.0
+756,55f70b6f-ddc4-47fb-8334-f96749758fca,User756,,,
+757,759a8cdb-c8ba-45dd-acbe-85f8091da44b,Xia Rahman,TP,Science,5.0
+758,5e03dd88-4b7f-49d6-a427-646b02e44836,User758,NP,Info Systems,1.0
+759,baab83c8-9a59-4dc6-b1c2-1fed1bc256fb,User759,SUTD,Computing,5.0
+760,40337eec-a537-401c-80f8-11fb13a2676f,User760,,,
+761,7e5367b6-85b3-4702-aee5-867f768de627,Lena Lau,SIT,Humanities,2.0
+762,2f6031fa-6ac8-4e81-87a7-472256478125,User762,SUTD,Humanities,1.0
+763,19a88bc3-3b49-4d38-b208-ce60029c912d,Priya Ng,NTU,Design,4.0
+764,c3d13daf-e56a-49e2-af8b-a86f6cab8bed,Priya Ong,Yonsei,Business,4.0
+765,bf27b1ac-711b-4951-8c99-ed0f977a346c,User765,TP,Business,1.0
+766,68da5b87-5daf-41fe-8413-5b5344670bcc,User766,,,
+767,ea4e81d5-5d01-4f7e-b0ed-8e2477b08cae,User767,NYU,Science,1.0
+768,47778341-0b24-4b42-9f13-52b10d92f467,User768,RP,Humanities,5.0
+769,bf28efe8-ecbc-47ab-b185-769d8a7191ab,User769,TP,Science,5.0
+770,253ab9b5-0c47-4600-9eec-5ca4d1dcb41d,Vik Ibrahim,SMU,Health,1.0
+771,72ad6003-68cd-4705-a931-845f987e4766,User771,RP,Science,5.0
+772,b9ced727-4c0c-43ec-b935-33c6bb5b956a,User772,UCLA,Computing,5.0
+773,32a02393-c531-4f6e-8ad6-04b62e5cb57d,Farah Singh,,,
+774,eb46e2c5-309c-4b1d-9a56-700ac93c0265,User774,RP,Health,5.0
+775,c6e5c559-6b19-4593-a601-10cdc7d6d8d0,User775,,,
+776,ecf432d9-a2d6-4e17-97c9-b0c49a8aaa3b,Priya Teo,,,
+777,957ba48a-140f-44ee-82f7-bb07d84b7538,Ravi Lau,TP,Computing,2.0
+778,d2016a0a-77b8-4d40-87f5-50618c2ad8df,User778,NP,Info Systems,3.0
+779,d2a682bb-5469-473b-aeb7-0039374db359,User779,NTU,Info Systems,5.0
+780,76a06ef6-fe63-4aa6-a30a-2f5df3c9d673,User780,SUTD,Health,5.0
+781,b30a083d-8b72-46dd-8347-2279a5491395,User781,,,
+782,8ae940d2-5ca1-42af-a4d0-2fdab8703164,User782,NTU,Business,4.0
+783,513f3880-f99f-46c8-92b7-fa2d9a031414,User783,SP,Science,1.0
+784,0f60df5c-7877-4894-832a-d0a446ef67d0,Farah Teo,UCLA,Science,1.0
+785,c710220d-7f46-4f7c-9fca-605780408712,User785,SMU,Science,2.0
+786,e53c46f5-17ab-444b-b89c-b4f9f8b5acc2,User786,,,
+787,c817d93a-55c7-475b-915a-2e6b5b84f8b5,Gavin Chew,NYU,Health,1.0
+788,8cc27836-7e40-4f7f-943b-2ba888fd58aa,User788,SIT,Engineering,1.0
+789,263f9449-4aab-4151-ac6b-9963cc59d5e2,User789,SMU,Computing,1.0
+790,8512e1ee-7d2a-4d62-a1dd-1189197b8f1d,User790,UTokyo,Business,4.0
+791,c853496b-e138-4e3d-80fe-8f7ce90d0e97,User791,Yonsei,Health,3.0
+792,2c77b2e9-dfd6-44a3-aeda-02d57bfd5ce9,User792,,,
+793,d48fc82d-9016-41d2-bb01-9bd215024bd1,User793,Yonsei,Design,3.0
+794,4521d1b4-70b7-4537-b7af-72d70a915791,User794,NUS,Health,5.0
+795,2427e7f7-81f3-44b7-913c-ef2376a0c6ef,User795,UCLA,Business,3.0
+796,8053f1d0-0505-4d95-b3dc-67a15ca14d2f,User796,NUS,Info Systems,3.0
+797,cfc3560d-e515-4135-ad5b-18c84a77f15c,User797,NUS,Business,2.0
+798,e9846da4-d4fb-40f8-ae9c-6bd3f4546f74,User798,UCLA,Humanities,3.0
+799,564326c6-3a34-46e7-aa1e-58c5034bc169,User799,TP,Design,1.0
+800,7982117d-af7c-413e-a649-eaddfc8e498c,User800,NYU,Design,3.0
+801,09345d3a-7c23-4da8-ba0f-d5906d86242a,Isaac Ibrahim,Yonsei,Health,5.0
+802,34155842-168c-4f08-a701-676d3c753bd5,User802,NUS,Business,3.0
+803,1ca90f7a-781d-4b98-83a2-760deaf06e49,User803,TP,Engineering,2.0
+804,31878746-0781-46be-8ce3-29c3b286db9f,User804,Yonsei,Design,4.0
+805,7a1ae7ac-9a06-4134-a672-325c831e214b,Priya Wong,NP,Humanities,5.0
+806,b31c1e64-b4fe-44b2-a775-b41e459b7465,User806,TP,Engineering,3.0
+807,80ba2e7c-acce-4757-9347-4f7644bc7d51,User807,TP,Design,2.0
+808,fd003f11-3e2d-46eb-a91e-2708ea14a72f,Owen Chan,,,
+809,b641aab1-42a1-4642-87e7-ef0fbb8885f1,User809,SIT,Science,4.0
+810,0147341a-f348-4b7e-bc48-5a32dfe29365,Xia Lee,,,
+811,1f021cbb-3c82-40ea-bc69-7c273f97a702,User811,Yonsei,Science,1.0
+812,c9022b52-a0bc-439f-9876-1381dd5385d7,User812,Yonsei,Design,5.0
+813,10e0316d-d698-4011-ad7b-9bc5272f85ae,Farah Foo,NP,Computing,2.0
+814,200eb5d0-1ba4-4ca5-8b85-508d36fe15a5,Kai Lim,TP,Computing,2.0
+815,1054efad-30cc-4796-8113-477b0d322af5,User815,SP,Design,4.0
+816,b62de79c-89a8-423c-8577-e93d6caea91e,User816,SMU,Humanities,1.0
+817,cd437c80-cbcc-401d-91ff-7bbe719814c2,Nora Goh,,,
+818,0ae06df3-0662-4384-82c0-1ca53e1d8a05,User818,TP,Computing,2.0
+819,a760bd23-b42f-444c-8a19-64988fc4b4ab,Gavin Yap,UCLA,Info Systems,1.0
+820,a1c7ce1f-cbc5-4920-ba0e-13f342f8052f,Caleb Kumar,NUS,Science,2.0
+821,89116895-bb3c-4104-b4a9-9e5e09d799d4,User821,UTokyo,Computing,3.0
+822,fe68078c-cf59-41fd-be19-a52ef027bec1,Ravi Chew,NYU,Business,1.0
+823,478e02de-2519-42dd-9093-ce70cf310bd7,User823,,,
+824,a8bea371-d583-4296-99bd-553f13e45206,User824,NTU,Engineering,2.0
+825,1a616bb6-ba7f-4b4e-be90-112b2e006f42,User825,RP,Info Systems,4.0
+826,fb5f9cc3-8ef1-499b-9f7e-3be1aac03821,Yara Chan,TP,Health,5.0
+827,a0d80be7-b10b-421d-b0dc-bd7322213b0c,Bella Toh,RP,Business,1.0
+828,78b17d81-9f0a-431d-b12e-194acf690654,User828,SIT,Business,4.0
+829,ea062857-cd94-4d20-985f-79e796bfec95,Vik Quek,TP,Health,1.0
+830,4ee91c2d-3c3a-415e-9b8a-07d3df420b63,Nora Chan,SUTD,Computing,3.0
+831,cbe44fa0-1b0a-4e95-b3c1-b7c3652d04bb,User831,NYU,Business,5.0
+832,80234a9b-7c28-4207-bc3e-fa4c9a5c3803,User832,SMU,Engineering,4.0
+833,1981099a-7a9b-49ea-9913-3a4a0586c2f6,User833,NP,Health,2.0
+834,c9460ede-baca-4881-99d3-3209cddfc75f,User834,NYU,Science,2.0
+835,7f11b299-8889-438e-843b-30153d2a6ec3,User835,SIT,Design,4.0
+836,755a218b-b7d1-4385-8f42-77eb6866a7f6,Jolie Lau,UTokyo,Engineering,5.0
+837,abede641-9e83-43d8-ad31-793cbb7c4440,Yara Lau,UCLA,Business,2.0
+838,ac469661-d52d-4e0a-a499-828c943a394f,User838,SIT,Humanities,1.0
+839,1b674058-669e-4e5f-a912-3d0385fb50e8,User839,SIT,Engineering,3.0
+840,c6158ba2-c405-46d3-84f3-a45e4c40569a,User840,Yonsei,Engineering,4.0
+841,fd0d79f5-147b-46f5-9616-38dae1b8a015,User841,SUTD,Computing,3.0
+842,fd133262-2203-4a03-a83d-40c55962de8a,User842,Yonsei,Humanities,5.0
+843,ae0adc09-9737-4ccd-aa5e-eae0b13579f2,User843,TP,Computing,5.0
+844,9d6715f8-1c4b-4d1c-bfee-ff12b2f68264,User844,SP,Health,4.0
+845,7625dfb7-5a09-4882-bb46-457b77514624,User845,SUTD,Info Systems,1.0
+846,95aac03d-37bf-4a2f-808a-47c599d6c1a8,User846,NYU,Science,5.0
+847,bdc38094-8ac0-4bf5-8c6e-5417153a9591,Xia Chong,NUS,Design,4.0
+848,910ae326-b00a-4bf4-8282-27423368d240,User848,NP,Engineering,2.0
+849,7b38d1e9-1c56-494c-80d1-d114229daf58,User849,SP,Computing,3.0
+850,696dbb9c-dee2-4aed-b645-a763c7ba13f8,Sara Teo,NTU,Engineering,5.0
+851,dd7bef87-8fd8-48e9-8141-bbe3b304b87a,User851,SP,Info Systems,5.0
+852,82f46c1e-81dd-4db6-8478-2a7d23db95d7,Hana Yap,TP,Engineering,3.0
+853,18e767f5-eedf-4096-9fc1-38a04c3109f8,User853,UCLA,Computing,1.0
+854,3d959a9f-9e74-44c4-9ecd-15277a06d960,Kai Ong,NUS,Humanities,4.0
+855,a1b427da-14d0-4c13-b8ce-7146a5c5a7aa,User855,,,
+856,d2025889-6c4e-4a11-a5ef-dadd33fec697,User856,,,
+857,f5479227-1a54-44fb-a0dd-7597462435df,Mateo Chew,UCLA,Design,4.0
+858,988fef33-784a-4917-9153-1ac96a0716f9,Yara Yap,,,
+859,70579a6b-c741-4c65-be79-d57ef351dd2f,User859,NP,Business,1.0
+860,d758d4db-f6aa-4e71-8cf0-83f7db533b60,User860,Yonsei,Science,5.0
+861,54eb2884-3e3a-4635-9c44-ee84ad505423,User861,UCLA,Health,2.0
+862,b86eed93-d5ba-4d5e-bd3d-a511c914c59b,User862,RP,Info Systems,5.0
+863,94053567-175c-4a0c-9f91-5e8b8b51422b,User863,NTU,Design,3.0
+864,c91070b2-86bd-46bc-9b4f-91ed69ba6b64,User864,RP,Science,2.0
+865,ae579e7e-992a-4712-926a-3051dcebf398,User865,,,
+866,fb77ef59-a796-4265-a190-9ad41e16a94c,User866,,,
+867,1824cc07-214d-4d2f-8bde-c0c98aa906df,User867,NP,Info Systems,1.0
+868,cb7f4faa-9cd7-4293-be08-e37cf5c33309,Quinn Sim,SMU,Design,1.0
+869,dd8133f7-a14f-4284-bb76-e3c98c0b3c93,User869,UTokyo,Business,4.0
+870,4fa03a69-9059-48e0-b3dd-a314ad7f231e,User870,NUS,Info Systems,2.0
+871,470d4fee-9a28-4999-a6b0-df9879f484f6,User871,NTU,Engineering,5.0
+872,fb74661d-4064-480e-8c71-c1fcfb679ddd,User872,RP,Computing,2.0
+873,762b8323-b441-4bb7-a45c-5a062f8e998a,Aiden Tan,,,
+874,e2c18a98-1951-4bfb-a15d-ad413b1cb238,User874,SUTD,Health,5.0
+875,b12620c6-f798-4cd1-afe3-c873cd53a17f,Xia Wong,NP,Info Systems,5.0
+876,16e06c1f-b6aa-4ebd-a834-c2fb00900178,Wen Koh,SUTD,Computing,1.0
+877,14e61d65-1f06-46ac-b959-90504d5cfd0c,User877,NP,Humanities,4.0
+878,786d2360-1c47-4a4b-a725-278a3155be51,User878,SIT,Humanities,5.0
+879,c9b82759-85cd-4908-b4ed-8238d6e527fb,User879,RP,Info Systems,2.0
+880,6b40704c-5a93-48e8-bf5a-7a6e802219e2,User880,RP,Design,1.0
+881,fbe12da3-6297-4383-a098-c2c74d484767,Daphne Lee,SUTD,Business,5.0
+882,77735b01-32d1-462d-bf0d-300ddb5f03a0,Farah Ng,SMU,Health,3.0
+883,4bb24a42-abc7-4829-b84f-9a43cc7d9116,Isaac Sim,UTokyo,Engineering,1.0
+884,965d7dc0-d87b-4f15-b38d-63731254267d,User884,NTU,Humanities,5.0
+885,39220c72-a524-4cb8-a14b-82d06936cde6,User885,SIT,Science,4.0
+886,ab0d587a-02b3-4009-a92e-d052c930a3a9,User886,SIT,Design,1.0
+887,a0879fc0-d02e-48b0-ac5f-84bc4ba588f1,User887,,,
+888,cdda0f05-230d-4442-bbc7-e7d39a0749a0,Mateo Kumar,SP,Health,2.0
+889,3c5e85ac-d01e-4ab5-9ae5-b7207abfc08a,Kai Ng,NUS,Science,1.0
+890,97555161-1c27-4c2e-861c-af7ad01c44e8,Sara Wong,,,
+891,bed6183c-923c-4cb9-957b-30a2a4c8e8e4,Farah Wong,NTU,Health,5.0
+892,0e8e75bf-3459-4793-932e-d904bbb4c3b0,Wen Ibrahim,SP,Humanities,1.0
+893,d8eb93c3-6038-4797-97b6-4abc23c053cb,User893,SIT,Info Systems,4.0
+894,a920a8bd-6fd1-4dd2-983e-2e02632876d0,Quinn Ho,UCLA,Info Systems,3.0
+895,b6480225-b1e7-4b36-992d-7db486989f71,User895,UCLA,Health,3.0
+896,4be7d16b-e529-4b6d-b60b-b1237b4f14ec,User896,UTokyo,Science,5.0
+897,4f9697da-a1a1-45a0-831c-4328b17ea6ac,User897,SMU,Business,5.0
+898,5466474b-58ea-4642-89fb-f3a60ace6a3f,Kai Koh,SUTD,Computing,1.0
+899,7e5df6cb-f5fc-456c-8192-c9fd7dfe6ae3,Wen Lau,,,
+900,7afe39be-6ec0-4f27-9f2a-31eb4ba5fd7a,User900,Yonsei,Design,1.0
+901,1ed4c882-7d69-4144-8131-b5fcf5bc35b0,User901,SIT,Humanities,1.0
+902,1a109fda-00c6-4dab-9244-010371b5c888,Lena Kumar,UCLA,Engineering,4.0
+903,f293fc67-3f6f-40ea-a1fd-d29d40e23419,User903,Yonsei,Health,3.0
+904,024ac8a4-6e5d-4d9b-8a44-0544cdc50a80,Lena Ibrahim,RP,Engineering,1.0
+905,704c6f7e-393a-4fe8-b0ab-11b4288fb27f,User905,NYU,Design,2.0
+906,050fec93-7dec-4090-9d7b-52bbb75a08a2,User906,SIT,Engineering,3.0
+907,92d5ca3d-886d-42b5-b649-92490f7b352d,Hana Ibrahim,SIT,Science,4.0
+908,674180fd-bd00-4004-a665-f2f47a725bab,User908,SIT,Humanities,2.0
+909,bb330b05-0597-45ae-962a-553c7751d70f,User909,NTU,Humanities,5.0
+910,583cbc72-a930-4b57-ba4b-99f8ee362f51,User910,,,
+911,ee10868e-4665-496c-8e5b-1b5d65ecad60,Priya Foo,NYU,Science,5.0
+912,d842450f-008b-4b6b-8f4a-acff4e5864eb,User912,UTokyo,Engineering,4.0
+913,74203b29-1b20-4ac2-b380-08b8696e1e5c,User913,SUTD,Health,3.0
+914,10f0d942-a0a5-456b-80be-a49f510714c8,Daphne Chew,,,
+915,42be26c8-4bb3-4a83-8adc-4428477769b1,Daphne Yap,NTU,Computing,5.0
+916,8d2dc4d6-4285-4cb7-9088-630617dbd231,User916,,,
+917,ffbaf867-eaa8-46af-93c5-98bed8db435e,User917,SIT,Business,4.0
+918,6a608283-4534-49d5-a22b-b97d4376f62e,Gavin Rahman,SIT,Health,3.0
+919,ee650e99-a3e8-4fb4-8828-931db2b931f3,User919,NUS,Science,3.0
+920,f40d78fb-6af6-44e1-9c0d-fc5cc37c6116,User920,UTokyo,Computing,5.0
+921,2c2336b0-3017-4262-8234-44c2edd0702f,User921,SMU,Humanities,3.0
+922,c130111e-c254-44bb-a49f-730e5249a9c3,User922,NP,Design,1.0
+923,d2e70793-d727-49b3-9a2f-dbbce40e857f,Wen Lee,TP,Info Systems,5.0
+924,75719b44-64bc-4d48-a9fc-e51cf2ba2be6,User924,UTokyo,Health,1.0
+925,51b3c0b9-1a96-4b3b-93ec-048fa6168ab0,User925,SP,Health,4.0
+926,5c12b7b6-ac11-41b6-a44b-cfc8d5a66b68,Ethan Ho,SIT,Science,4.0
+927,1376f94c-6bc6-441f-a526-5719624230de,User927,SP,Humanities,3.0
+928,89a7db2a-16b7-4582-b9fb-f9d11334c10c,User928,SUTD,Engineering,1.0
+929,26eb7f46-ed8d-4d12-9dbf-38f997d02cc5,User929,UCLA,Health,3.0
+930,0e55d6c6-d8f9-4e56-8fef-0c74fb91228b,User930,UTokyo,Computing,5.0
+931,665f2085-0de5-4a31-8db7-bcba52cd2393,Nora Ho,NUS,Design,2.0
+932,fd052436-bbe9-4959-bb25-c7eeaaa1d7c6,User932,UTokyo,Humanities,4.0
+933,145f34b0-dc14-432b-874c-cbcd3c0a1d3c,User933,NUS,Humanities,5.0
+934,a6636afe-9e92-452d-adff-9d959afc893e,User934,NYU,Business,5.0
+935,836d0e3a-3ed1-43c4-bc8a-432fc2e53654,Yara Chew,SP,Design,3.0
+936,557a853f-fe19-4a9f-b0a9-c71bd09692b3,User936,SUTD,Health,2.0
+937,6d4283eb-dee9-4964-96dc-2e5cc12fe589,User937,TP,Design,4.0
+938,ab3c2ea4-f9a4-4616-94b4-e72b4785a968,User938,SUTD,Engineering,3.0
+939,e953d46d-117b-48b8-b730-0af68531e5c8,User939,UTokyo,Business,4.0
+940,b0e8dc27-8dc8-4e70-82c5-f42e7875f461,Ravi Tan,,,
+941,346ce3e4-cdd4-4e98-8a52-78c9ab120c46,User941,Yonsei,Design,4.0
+942,36394d62-2875-457b-a3b9-6485acb388c8,Vik Koh,NP,Health,4.0
+943,c66eb1ad-3094-49de-a6a7-5aab851af4a1,Daphne Quek,TP,Info Systems,2.0
+944,1b5a5d91-4db3-42a2-aedc-43e42e0616ba,Zane Lee,NP,Health,4.0
+945,24274274-312e-4d40-ac5e-6282dde04e47,User945,UTokyo,Design,3.0
+946,37bd2dc9-ac51-4577-8618-dbbd0a490615,User946,RP,Science,5.0
+947,51756316-86d7-43a9-855c-c71a4aef8c1a,Daphne Ong,TP,Humanities,4.0
+948,85bafe6a-8736-41cc-a1fc-8e38b401f869,User948,NP,Design,5.0
+949,f798a247-3a6a-414f-aa63-fb6b17e16b70,User949,SP,Design,5.0
+950,fb9198be-2818-4b1e-b362-3b56997ef7a3,Quinn Rahman,RP,Engineering,5.0
+951,1bf6b4fb-0741-48b3-94ed-1eb43fc24650,User951,UCLA,Humanities,4.0
+952,6e4a2dee-45da-4cf6-843e-1312457fe2ac,User952,NP,Humanities,3.0
+953,aeac00ee-f3b7-4127-9fd1-4b62dc0cccf1,User953,Yonsei,Engineering,1.0
+954,bb2ace27-646c-454e-b38e-445f386ea018,User954,Yonsei,Business,2.0
+955,f106333a-98c6-4436-85ec-4e143e0d9979,User955,NP,Business,3.0
+956,c7486790-685d-414a-b4d0-2ddcab1fa7ba,User956,,,
+957,343178be-d347-4c95-9bbb-fc36858432cf,Ravi Lee,NTU,Info Systems,4.0
+958,3c3e791c-8ab4-48bc-8abd-14f7c43dc31e,User958,,,
+959,814b0b1a-bf2c-4f51-9700-9d0b75d8c756,User959,SUTD,Computing,3.0
+960,7cf5acd6-7ac2-4f5a-aa6a-cbde9abee039,Ravi Singh,RP,Engineering,3.0
+961,116ce286-84fe-48d6-a5d8-99d6e590fb75,Daphne Phua,SUTD,Business,1.0
+962,96dc334b-0902-4845-aa7a-0534639cdf43,User962,NP,Health,4.0
+963,e5c21b12-a34c-4ea6-856f-74e9d677fedd,User963,SP,Engineering,3.0
+964,19081f0d-5369-430b-aa4b-dfe87601be75,User964,UCLA,Health,1.0
+965,51c63415-6ae0-4ba9-8b58-96bc4645b620,User965,NUS,Science,2.0
+966,e09fed85-caa8-454e-81ab-138e5d28e8d4,User966,Yonsei,Humanities,5.0
+967,f48407f8-5679-47d3-8119-6100e77015f7,User967,,,
+968,4a0adad5-87ad-4538-a4bf-4daa6ac5c923,User968,RP,Computing,1.0
+969,35826b54-2edb-43bf-8a88-334eefa0d555,Ethan Sim,RP,Engineering,3.0
+970,bfa42579-4982-4ba8-8937-1dd084935206,User970,UCLA,Computing,3.0
+971,d69ef5e1-47df-4625-91f5-39ceb9f8871a,User971,NTU,Info Systems,1.0
+972,94c77a52-dbfe-490b-8630-c551dfcd932a,Farah Lau,UTokyo,Science,1.0
+973,d5784681-6e21-4ea2-81b3-ec28d6afa162,Gavin Wong,SMU,Health,5.0
+974,56a13eec-d8eb-49f9-8d11-0d9bf7572666,Gavin Kumar,UCLA,Humanities,3.0
+975,5d8beb1f-aa12-473e-a1c3-1602445083a8,User975,SUTD,Health,2.0
+976,53782b7a-20d3-4c3c-a06b-4a8d03b6ce27,Kai Quek,UTokyo,Engineering,1.0
+977,d957ff5a-d38e-4d49-a29b-1d2d94000169,Farah Chew,UTokyo,Health,3.0
+978,07c3c058-6f21-465b-b09c-84025e5846db,Ravi Foo,SMU,Science,4.0
+979,2090bf6c-d7db-41aa-b5ad-0d3e1528073c,User979,NYU,Computing,4.0
+980,7a5b0db1-1f07-4c37-8632-1fb73fe9c5df,User980,TP,Health,1.0
+981,cbf00e1c-e652-4654-bda2-9b5db886ed3e,User981,SUTD,Design,4.0
+982,4bdbc511-e6f4-4351-8eeb-27da488d3632,User982,RP,Computing,5.0
+983,0d1fcbba-7708-4d06-a8ba-a00f9c9a915d,User983,,,
+984,ba37ee54-ce69-45ce-9c02-ce2e3fa3df7a,Sara Ho,SIT,Business,2.0
+985,5b1ebfe9-344d-404f-9e7c-a72043944de4,User985,,,
+986,fc9925e0-d98e-4106-9c0b-94e41b1e1ff8,User986,Yonsei,Design,1.0
+987,09e73724-fbbf-4b66-bcbd-6496f8255f84,User987,TP,Business,5.0
+988,460c40d6-60f3-4faf-b85a-412d2b43f2c1,User988,NYU,Business,3.0
+989,f6847800-f66b-4367-8833-0a58342911c9,Yara Lee,SP,Science,4.0
+990,1a0ecf2c-a123-4fef-8ef8-c53df741c923,User990,NUS,Design,2.0
+991,c743ca74-cab6-464a-8533-eeb009976bcc,Priya Phua,RP,Design,2.0
+992,22c45526-8eff-4115-828c-3472b7639b54,User992,Yonsei,Humanities,2.0
+993,0a9aede6-c2cf-4a9a-bc3c-a673ccb54117,User993,SMU,Computing,2.0
+994,fa7169b4-6a3d-4df1-af79-9948aa8dfaaa,User994,UCLA,Business,3.0
+995,7e77fc30-c346-429e-851e-2ed26d14957a,Wen Sim,UTokyo,Computing,1.0
+996,fdd0c6a8-6ff2-4d79-a882-0f6472ba02dd,User996,UTokyo,Info Systems,5.0
+997,d73f8085-c463-4a13-b0e5-16d482c97399,User997,SP,Engineering,3.0
+998,67bec750-639e-4305-b834-0d4f302cd2ed,User998,SP,Humanities,5.0
+999,1cf6fe96-9c8e-43e4-926b-cb41984dda39,User999,NP,Engineering,3.0
+1000,60f7e7c5-64f5-44c9-94f2-58726acea945,User1000,Yonsei,Business,2.0

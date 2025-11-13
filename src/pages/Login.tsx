@@ -46,12 +46,9 @@ export default function Login() {
       await signUp({ email, password, fullName, role: "buyer" });
       
       // This will fire the SQL trigger and create the profile
-      toast({ title: "Account created!", description: "Please check your email for verification." });
-      setTab("signin");
-      // Clear fields
-      setEmail("");
-      setPassword("");
-      setFullName("");
+      toast({ title: "Welcome aboard!", description: "Your account has been created successfully." });
+      navigate("/");
+
     } catch (err: any) {
       toast({ title: "Sign up failed", description: err?.message ?? "Try again.", variant: "destructive" });
     } finally { setLoading(false); }

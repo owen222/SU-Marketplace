@@ -4,22 +4,13 @@ import { supabase } from "@/integrations/supabase/client";
 
 type SuggestionRow = { suggestion: string; sim: number };
 
-export function DidYouMeanSuggestions({
-  query,
-  onPick,
-  className = "",
-}: {
-  query: string;
-  onPick: (value: string) => void;
-  className?: string;
-}) {
+export function DidYouMeanSuggestions({ query, onPick, className = "" }: { query: string; onPick: (value: string) => void; className?: string }) {
   const q = (query || "").trim();
-
-  const { data = [], isLoading } = useQuery<SuggestionRow[]>({
+  const { data = [], isLoading } = useQuery({
     queryKey: ["did_you_mean", q],
     enabled: q.length > 0,
     queryFn: async () => {
-      const { data, error } = await (supabase as any).rpc("did_you_mean", {
+      const { data, error } = await (supabase as any).rpc("did_you_mean_v2", {  // <-- UPDATED FUNCTION NAME
         q,
         max_suggestions: 5,
         threshold: 0.35,
@@ -32,15 +23,11 @@ export function DidYouMeanSuggestions({
   if (isLoading || data.length === 0) return null;
 
   return (
-    <div
-      className={`mt-4 text-sm ${className}`}
-      aria-live="polite" // announce when suggestions appear
-    >
-      <span className="text-muted-foreground mr-2">Did you mean:</span>
+    <div className={className} style={{ marginTop: "1rem" }}>
+      <span className="font-semibold">Did you mean:</span>
       {data.map((s) => (
         <button
-          key={s.suggestion}                // more stable than index
-          type="button"                     // IMPORTANT: don't submit any wrapping form
+          key={s.suggestion}
           onClick={() => onPick(s.suggestion)}
           className="inline-flex items-center gap-1 rounded-full border px-3 py-1 mr-2 mb-2 hover:bg-muted"
           aria-label={`Search for ${s.suggestion}`}
@@ -52,3 +39,4 @@ export function DidYouMeanSuggestions({
     </div>
   );
 }
+

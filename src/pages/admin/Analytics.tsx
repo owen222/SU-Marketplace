@@ -18,6 +18,7 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
+import { useQuery } from "@tanstack/react-query";
 
 type OrderRow = {
   id: number;
@@ -35,10 +36,9 @@ const hashToHue = (str: string) => {
 const colorForCategory = (name: string) =>
   `hsl(${hashToHue(name)} 50% 50%)`; // tweak saturation/lightness to taste
 
-const Analytics = () => {
-  const navigate = useNavigate();
-  const { toast } = useToast();
-  const [stats, setStats] = useState({
+const initialStats = {
+  orders: [] as OrderRow[],
+  stats: {
     totalRevenue: 0,
     totalOrders: 0,
     totalProducts: 0,
@@ -46,21 +46,23 @@ const Analytics = () => {
     uncompletedOrders: 0,
     completedOrders: 0,
     cancelledOrders: 0,
-  });
-  const [orders, setOrders] = useState<OrderRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  },
+};
+
+const Analytics = () => {
+  const navigate = useNavigate();
+  const { toast } = useToast();
   const [overview_expanded, setOverviewExpanded] = useState(false);
   const [order_expanded, setOrderExpanded] = useState(false);
   const { user, role } = useAuth();
   const [categoryRevenue, setCategoryRevenue] = useState<{ name: string; value: number }[]>([]);
 
-
   useEffect(() => {
-    checkAdminAndFetchAnalytics();
+    checkAdmin();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const checkAdminAndFetchAnalytics = async () => {
+  const checkAdmin = async () => {
     if (!user) {
       navigate("/auth");
       return;
@@ -74,114 +76,150 @@ const Analytics = () => {
       });
       return;
     }
-    fetchAnalytics();
+
+    console.log("Loading: ", isLoading ? "yes" : "no");
   };
 
-  const fetchAnalytics = async () => {
-    const [ordersRes, productsRes, usersRes] = await Promise.all([
-      // NOTE: pull placed_at for time series
-      supabase.from("order").select("id, total_amount, status, placed_at").limit(10000),
-      supabase.from("product").select("id"),
-      supabase.from("profile").select("id"),
-    ]);
+  const {data: total_stats = initialStats, isLoading, isError, error } = useQuery({
+    queryKey: ["fetch_stats"],
+    queryFn: async () => {
 
-    const orderRows: OrderRow[] = (ordersRes.data as any) || [];
+      let allOrders: OrderRow[] = [];
+      let from = 0;
+      const pageSize = 1000;
 
-    const totalRevenue = orderRows.reduce(
-      (sum, o) => sum + (isNaN(Number(o.total_amount)) ? 0 : Number(o.total_amount)),
-      0
-    );
-    const uncompletedOrders = orderRows.filter((o) => o.status === "pending" || o.status === "processing" || o.status === "shipped").length;
-    const completedOrders = orderRows.filter((o) => o.status === "delivered").length;
-    const cancelledOrders = orderRows.filter((o) => o.status === "cancelled").length;
+      while (true) {
+        const { data, error } = await supabase
+          .from("order")
+          .select("id, total_amount, status, placed_at")
+          .range(from, from + pageSize - 1);
 
-    setOrders(orderRows);
-    setStats({
-      totalRevenue,
-      totalOrders: orderRows.length,
-      totalProducts: productsRes.data?.length || 0,
-      totalUsers: usersRes.data?.length || 0,
-      uncompletedOrders,
-      completedOrders,
-      cancelledOrders,
-    });
-    // setLoading(false);
-
-    if (orderRows.length) {
-    const orderIds = orderRows.map((o) => o.id);
-
-    // All line items for these orders
-    const { data: items, error: itemsErr } = await supabase
-      .from("order_item")
-      .select("order_id, product_id, line_total")
-      .in("order_id", orderIds);
-
-    if (!itemsErr && items && items.length) {
-      const productIds = Array.from(new Set(items.map((i) => i.product_id)));
-
-      // Map product -> categories
-      const { data: prodCats, error: pcErr } = await supabase
-        .from("product_category")
-        .select("product_id, category_id")
-        .in("product_id", productIds);
-
-      // Category names
-      const catIds = prodCats?.length ? Array.from(new Set(prodCats.map((p) => p.category_id))) : [];
-      const { data: cats } = catIds.length
-        ? await supabase.from("category").select("id, name").in("id", catIds)
-        : { data: [] as { id: number; name: string }[] };
-
-      // Build lookup maps
-      const productToCats = new Map<number, number[]>();
-      prodCats?.forEach((pc) => {
-        const arr = productToCats.get(pc.product_id) || [];
-        arr.push(pc.category_id);
-        productToCats.set(pc.product_id, arr);
-      });
-
-      const catName = new Map<number, string>();
-      cats?.forEach((c) => catName.set(c.id, c.name));
-
-      // Accumulate revenue per category, splitting evenly across a product's categories
-      const totals = new Map<string, number>();
-      const add = (name: string, val: number) => totals.set(name, (totals.get(name) || 0) + val);
-
-      for (const it of items) {
-        const amount = Number(it.line_total) || 0;
-        const catsForProduct = productToCats.get(it.product_id) || [];
-        if (catsForProduct.length === 0) {
-          add("Uncategorized", amount);
-          continue;
+        if (error) {
+          console.error("Error fetching orders:", error);
+          break;
         }
-        const share = amount / catsForProduct.length;
-        for (const cid of catsForProduct) {
-          add(catName.get(cid) || `Category ${cid}`, share);
+
+        if (!data || data.length === 0) break;
+
+        allOrders = [...allOrders, ...data];
+
+        if (data.length < pageSize) break;
+
+        from += pageSize;
+      }
+
+      const [productsRes, usersRes] = await Promise.all([
+        supabase.from("product").select("id", { count: "exact", head: true }),
+        supabase.from("profile").select("*", { count: "exact", head: true }),
+      ]);
+      const orderRows: OrderRow[] = allOrders;
+      console.log("OrderRow: ", orderRows);
+      const totalRevenue = orderRows.reduce(
+        (sum, o) => sum + (isNaN(Number(o.total_amount)) ? 0 : Number(o.total_amount)),
+        0
+      );
+
+      const uncompletedOrders = orderRows.filter(
+        (o) => o.status === "pending" || o.status === "processing" || o.status === "shipped"
+      ).length;
+
+      const completedOrders = orderRows.filter((o) => o.status === "delivered").length;
+      const cancelledOrders = orderRows.filter((o) => o.status === "cancelled").length;
+
+      const totalOrders = orderRows.length;
+      const totalProducts = productsRes.count ?? 0;
+      const totalUsers = usersRes.count ?? 0;
+
+      let categoryRevenue: { name: string; value: number }[] = [];
+
+      if (orderRows.length > 0) {
+        const orderIds = orderRows.map((o) => o.id);
+
+        const { data: items, error: itemsErr } = await supabase
+          .from("order_item")
+          .select("order_id, product_id, line_total")
+          .in("order_id", orderIds);
+
+        if (!itemsErr && items && items.length) {
+          const productIds = Array.from(new Set(items.map((i) => i.product_id)));
+
+          const { data: prodCats } = await supabase
+            .from("product_category")
+            .select("product_id, category_id")
+            .in("product_id", productIds);
+
+          const catIds = prodCats?.length
+            ? Array.from(new Set(prodCats.map((p) => p.category_id)))
+            : [];
+
+          const { data: cats } = catIds.length
+            ? await supabase.from("category").select("id, name").in("id", catIds)
+            : { data: [] as { id: number; name: string }[] };
+
+          // Build lookup maps
+          const productToCats = new Map<number, number[]>();
+          prodCats?.forEach((pc) => {
+            const arr = productToCats.get(pc.product_id) || [];
+            arr.push(pc.category_id);
+            productToCats.set(pc.product_id, arr);
+          });
+
+          const catName = new Map<number, string>();
+          cats?.forEach((c) => catName.set(c.id, c.name));
+
+          // Accumulate revenue per category
+          const totals = new Map<string, number>();
+          const add = (name: string, val: number) =>
+            totals.set(name, (totals.get(name) || 0) + val);
+
+          for (const it of items) {
+            const amount = Number(it.line_total) || 0;
+            const catsForProduct = productToCats.get(it.product_id) || [];
+            if (catsForProduct.length === 0) {
+              add("Uncategorized", amount);
+              continue;
+            }
+            const share = amount / catsForProduct.length;
+            for (const cid of catsForProduct) {
+              add(catName.get(cid) || `Category ${cid}`, share);
+            }
+          }
+
+          categoryRevenue = Array.from(totals.entries())
+            .map(([name, value]) => ({ name, value }))
+            .sort((a, b) => b.value - a.value);
+
+            setCategoryRevenue(categoryRevenue);
         }
       }
 
-      const pieData = Array.from(totals.entries())
-        .map(([name, value]) => ({ name, value }))
-        .sort((a, b) => b.value - a.value);
+      // console.log("Total order: ", totalOrders);
+      // console.log("Total users: ", totalUsers);
+      // console.log("Total products: ", totalProducts);
+      // console.log("Total products: ", totalProducts);
 
-      setCategoryRevenue(pieData);
-    } else {
-      setCategoryRevenue([]);
+      return {
+        orders: orderRows,
+        stats: {
+          totalRevenue,
+          totalOrders,
+          totalProducts,
+          totalUsers,
+          uncompletedOrders,
+          completedOrders,
+          cancelledOrders,
+        },
+      };
     }
-  } else {
-    setCategoryRevenue([]);
-  }
-
-  setLoading(false);
-  };
-// };
+  });
 
   // Build daily + cumulative revenue series
   const revenueSeries = useMemo(() => {
-    if (!orders.length) return [];
+    if (!total_stats.orders.length) return [];
 
     // group by YYYY-MM-DD
     const daily: Record<string, number> = {};
-    for (const o of orders) {
+    for (const o of total_stats.orders) {
       const d = new Date(o.placed_at);
       if (Number.isNaN(d.getTime())) continue;
       const key = d.toISOString().slice(0, 10);
@@ -195,11 +233,11 @@ const Analytics = () => {
       running += daily[date];
       return { date, daily: daily[date], cumulative: running };
     });
-  }, [orders]);
+  }, [total_stats.orders]);
 
   const avgOrderValue = useMemo(() => {
-    return stats.totalOrders ? stats.totalRevenue / stats.totalOrders : 0;
-  }, [stats.totalOrders, stats.totalRevenue]);
+    return total_stats.stats.totalOrders ? total_stats.stats.totalRevenue / total_stats.stats.totalOrders : 0;
+  }, [total_stats.stats.totalOrders, total_stats.stats.totalRevenue]);
 
   // Orders per month for the last 12 months (including current month)
   const ordersByMonth = useMemo(() => {
@@ -217,20 +255,18 @@ const Analytics = () => {
 
     // Tally orders into buckets by YYYY-MM
     const map = new Map(buckets.map((b) => [b.key, b]));
-    for (const o of orders) {
+    for (const o of total_stats.orders) {
       const dt = new Date(o.placed_at);
       if (isNaN(dt.getTime())) continue;
       const key = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}`;
       const b = map.get(key);
       if (b) b.count += 1;
     }
-
     return buckets;
-  }, [orders]);
-
-
+  }, [total_stats.orders]);
 
   return (
+    
     <div className="min-h-screen bg-background">
       <Navbar showSearch={false} />
       <div className="p-8 max-w-7xl mx-auto">
@@ -244,7 +280,7 @@ const Analytics = () => {
           <div />
         </div>
 
-        {loading ? (
+        {isLoading ? (
           <div>Loading...</div>
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -256,7 +292,7 @@ const Analytics = () => {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  ${stats.totalRevenue.toFixed(2)}
+                  ${total_stats.stats.totalRevenue.toFixed(2)}
                 </div>
               </CardContent>
             </Card>
@@ -268,9 +304,9 @@ const Analytics = () => {
                 <ShoppingCart className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{stats.totalOrders}</div>
+                <div className="text-2xl font-bold">{total_stats.stats.totalOrders}</div>
                 <p className="text-xs text-muted-foreground">
-                  {stats.uncompletedOrders} pending, {stats.completedOrders} completed, {stats.cancelledOrders} cancelled
+                  {total_stats.stats.uncompletedOrders} pending, {total_stats.stats.completedOrders} completed, {total_stats.stats.cancelledOrders} cancelled
                 </p>
               </CardContent>
             </Card>
@@ -282,7 +318,7 @@ const Analytics = () => {
                 <Package className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{stats.totalProducts}</div>
+                <div className="text-2xl font-bold">{total_stats.stats.totalProducts}</div>
               </CardContent>
             </Card>
 
@@ -293,7 +329,7 @@ const Analytics = () => {
                 <Users className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{stats.totalUsers}</div>
+                <div className="text-2xl font-bold">{total_stats.stats.totalUsers}</div>
               </CardContent>
             </Card>
 
@@ -314,7 +350,7 @@ const Analytics = () => {
                   <CardContent>
                     <div className="flex flex-wrap items-end gap-4">
                       <div className="text-2xl font-bold">
-                        ${stats.totalRevenue.toFixed(2)}
+                        ${total_stats.stats.totalRevenue.toFixed(2)}
                       </div>
                       <div className="text-xs text-muted-foreground">
                         Click to {overview_expanded ? "collapse" : "expand"} chart
@@ -416,17 +452,17 @@ const Analytics = () => {
                 <div className="space-y-2">
                   <div className="text-sm font-medium">Revenue Snapshot</div>
                   <div className="text-sm">
-                    <div>Total Revenue: <span className="font-medium">${stats.totalRevenue.toFixed(2)}</span></div>
-                    <div>Total Orders: <span className="font-medium">{stats.totalOrders}</span></div>
+                    <div>Total Revenue: <span className="font-medium">${total_stats.stats.totalRevenue.toFixed(2)}</span></div>
+                    <div>Total Orders: <span className="font-medium">{total_stats.stats.totalOrders}</span></div>
                     <div>Avg. Order Value: <span className="font-medium">${avgOrderValue.toFixed(2)}</span></div>
                     <div>Pending / Completed:{" "}
                       <span className="font-medium">
-                        {stats.uncompletedOrders} / {stats.completedOrders}
+                        {total_stats.stats.uncompletedOrders} / {total_stats.stats.completedOrders}
                       </span>
                     </div>
                     <div>Cancelled: {" "}
                       <span className="font-medium">
-                        {stats.cancelledOrders}
+                        {total_stats.stats.cancelledOrders}
                       </span>
                     </div>
                   </div>
@@ -451,7 +487,7 @@ const Analytics = () => {
                   <CardContent>
                     <div className="flex flex-wrap items-end gap-4">
                       <div className="text-2xl font-bold">
-                        {stats.totalOrders}
+                        {total_stats.stats.totalOrders}
                       </div>
                       <div className="text-xs text-muted-background">
                         Click to {order_expanded ? "collapse" : "expand"} chart

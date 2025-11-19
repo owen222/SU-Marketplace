@@ -1,6 +1,5 @@
 // src/auth/authService.ts
 import { supabase } from "@/integrations/supabase/client";
-import { getMongoDB } from "@/integrations/mongodb/client";
 import { User } from "@supabase/supabase-js";
 
 // This will be the user object from Supabase Auth

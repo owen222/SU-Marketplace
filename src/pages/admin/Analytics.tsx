@@ -27,6 +27,12 @@ type OrderRow = {
   placed_at: string; // from Supabase timestamp
 };
 
+type ProfileRow = {
+  university: string | null;
+  faculty: string | null;
+};
+
+
 const hashToHue = (str: string) => {
   let h = 0;
   for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
@@ -54,8 +60,11 @@ const Analytics = () => {
   const { toast } = useToast();
   const [overview_expanded, setOverviewExpanded] = useState(false);
   const [order_expanded, setOrderExpanded] = useState(false);
+  const [user_expanded, setUserExpanded] = useState(false);
   const { user, role } = useAuth();
   const [categoryRevenue, setCategoryRevenue] = useState<{ name: string; value: number }[]>([]);
+  const [universityDemographics, setUniversityDemographics] = useState<{ name: string; value: number }[]>([]);
+  const [facultyDemographics, setFacultyDemographics] = useState<{ name: string; value: number }[]>([]);
 
   useEffect(() => {
     checkAdmin();
@@ -108,16 +117,22 @@ const Analytics = () => {
         from += pageSize;
       }
 
-      const [productsRes, usersRes] = await Promise.all([
+      const name = await supabase.from("profile").select("full_name")
+      console.log("Name: ", name);
+
+      const [productsRes, profilesRes, payments] = await Promise.all([
         supabase.from("product").select("id", { count: "exact", head: true }),
-        supabase.from("profile").select("*", { count: "exact", head: true }),
+        supabase.from("profile").select("university, faculty", { count: "exact"}),
+        supabase.from("payment").select("amount"),
       ]);
       const orderRows: OrderRow[] = allOrders;
       console.log("OrderRow: ", orderRows);
-      const totalRevenue = orderRows.reduce(
-        (sum, o) => sum + (isNaN(Number(o.total_amount)) ? 0 : Number(o.total_amount)),
-        0
-      );
+      const totalRevenue = payments.data?.reduce((sum, p) => sum + Number(p.amount), 0) || 0;
+
+      // const totalRevenue = orderRows.reduce(
+      //   (sum, o) => sum + (isNaN(Number(o.total_amount)) ? 0 : Number(o.total_amount)),
+      //   0
+      // );
 
       const uncompletedOrders = orderRows.filter(
         (o) => o.status === "pending" || o.status === "processing" || o.status === "shipped"
@@ -128,7 +143,7 @@ const Analytics = () => {
 
       const totalOrders = orderRows.length;
       const totalProducts = productsRes.count ?? 0;
-      const totalUsers = usersRes.count ?? 0;
+      const totalUsers = profilesRes.count ?? 0;
 
       let categoryRevenue: { name: string; value: number }[] = [];
 
@@ -191,6 +206,31 @@ const Analytics = () => {
 
             setCategoryRevenue(categoryRevenue);
         }
+        // --- User demographics: separate charts for university and faculty ---
+        if (profilesRes.data && profilesRes.data.length) {
+          const uniTotals = new Map<string, number>();
+          const facTotals = new Map<string, number>();
+
+          for (const profile of profilesRes.data as ProfileRow[]) {
+            const uni = profile.university?.trim() || "Unknown University";
+            const fac = profile.faculty?.trim() || "Unknown Faculty";
+
+            uniTotals.set(uni, (uniTotals.get(uni) || 0) + 1);
+            facTotals.set(fac, (facTotals.get(fac) || 0) + 1);
+          }
+
+          const uniDemo = Array.from(uniTotals.entries())
+            .map(([name, value]) => ({ name, value }))
+            .sort((a, b) => b.value - a.value);
+
+          const facDemo = Array.from(facTotals.entries())
+            .map(([name, value]) => ({ name, value }))
+            .sort((a, b) => b.value - a.value);
+
+          setUniversityDemographics(uniDemo);
+          setFacultyDemographics(facDemo);
+        }
+
       }
 
       // console.log("Total order: ", totalOrders);
@@ -334,7 +374,7 @@ const Analytics = () => {
             </Card>
 
             {/* ===== Revenue Overview: hover summary + click to expand chart ===== */}
-            <HoverCard openDelay={100} closeDelay={100}>
+            <HoverCard openDelay={10} closeDelay={100}>
               <HoverCardTrigger asChild>
                 <Card
                   className="col-span-1 md:col-span-2 lg:col-span-4 cursor-pointer select-none"
@@ -441,8 +481,6 @@ const Analytics = () => {
                         )}
                       </div>
                     </motion.div>
-
-                    
                   </CardContent>
                 </Card>
               </HoverCardTrigger>
@@ -533,6 +571,127 @@ const Analytics = () => {
                 </Card>
              </HoverCardTrigger>
             </HoverCard>
+
+            <Card
+              className="col-span-1 md:col-span-2 lg:col-span-4 cursor-pointer select-none"
+              onClick={() => setUserExpanded((e) => !e)}
+            >
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">
+                  Users Demographic
+                </CardTitle>
+                <Users className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+
+              <CardContent>
+                <div className="flex flex-wrap items-end gap-4">
+                  <div className="text-2xl font-bold">
+                    {total_stats.stats.totalUsers}
+                  </div>
+                  <div className="text-xs text-muted-background">
+                    Click to {user_expanded ? "collapse" : "expand"} charts
+                  </div>
+                </div>
+
+                <motion.div
+                  initial={false}
+                  animate={{
+                    height: user_expanded ? "auto" : 0,
+                    opacity: user_expanded ? 1 : 0,
+                    marginTop: user_expanded ? 16 : 0,
+                  }}
+                  transition={{ duration: 0.35, ease: "easeInOut" }}
+                  style={{ overflow: "hidden" }}
+                >
+                  {(universityDemographics.length || facultyDemographics.length) ? (
+                    <div className="grid gap-6 md:grid-cols-2 mt-4">
+                      {/* By University */}
+                      <div className="h-[320px]">
+                        <p className="text-sm font-medium mb-2">By University</p>
+                        {universityDemographics.length ? (
+                          <ResponsiveContainer width="100%" height="100%">
+                            <PieChart>
+                              <Pie
+                                data={universityDemographics}
+                                dataKey="value"
+                                nameKey="name"
+                                cx="50%"
+                                cy="50%"
+                                outerRadius="80%"
+                                isAnimationActive
+                              >
+                                {universityDemographics.map((entry, idx) => (
+                                  <Cell
+                                    key={`uni-demo-cell-${idx}`}
+                                    fill={colorForCategory(entry.name)}
+                                    stroke="none"
+                                  />
+                                ))}
+                              </Pie>
+                              <Legend verticalAlign="bottom" height={24} />
+                              <RechartsTooltip
+                                formatter={(v: any, _n, p) => [
+                                  String(v),
+                                  p?.payload?.name ?? "University",
+                                ]}
+                              />
+                            </PieChart>
+                          </ResponsiveContainer>
+                        ) : (
+                          <div className="text-sm text-muted-foreground">
+                            No university data yet.
+                          </div>
+                        )}
+                      </div>
+
+                      {/* By Faculty */}
+                      <div className="h-[320px]">
+                        <p className="text-sm font-medium mb-2">By Faculty</p>
+                        {facultyDemographics.length ? (
+                          <ResponsiveContainer width="100%" height="100%">
+                            <PieChart>
+                              <Pie
+                                data={facultyDemographics}
+                                dataKey="value"
+                                nameKey="name"
+                                cx="50%"
+                                cy="50%"
+                                outerRadius="80%"
+                                isAnimationActive
+                              >
+                                {facultyDemographics.map((entry, idx) => (
+                                  <Cell
+                                    key={`fac-demo-cell-${idx}`}
+                                    fill={colorForCategory(entry.name)}
+                                    stroke="none"
+                                  />
+                                ))}
+                              </Pie>
+                              <Legend verticalAlign="bottom" height={24} />
+                              <RechartsTooltip
+                                formatter={(v: any, _n, p) => [
+                                  String(v),
+                                  p?.payload?.name ?? "Faculty",
+                                ]}
+                              />
+                            </PieChart>
+                          </ResponsiveContainer>
+                        ) : (
+                          <div className="text-sm text-muted-foreground">
+                            No faculty data yet.
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-sm text-muted-foreground mt-4">
+                      No demographic data yet.
+                    </div>
+                  )}
+                </motion.div>
+              </CardContent>
+            </Card>
+
           </div>
         )}
       </div>

@@ -15,7 +15,6 @@ import { Navbar } from "@/components/Navbar";
 interface Category {
   id: number;
   name: string;
-  description?: string | null;
   parent_id?: number | null;
 }
 
@@ -25,7 +24,7 @@ const AdminCategories = () => {
   const queryClient = useQueryClient();
   const [showDialog, setShowDialog] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
-  const [categoryData, setCategoryData] = useState({ name: "", description: "" });
+  const [categoryData, setCategoryData] = useState({ name: "" });
 
   // Fetch categories
   const { data: categories } = useQuery<Category[]>({
@@ -58,7 +57,7 @@ const AdminCategories = () => {
       queryClient.invalidateQueries({ queryKey: ["categories"] });
       setShowDialog(false);
       setEditingCategory(null);
-      setCategoryData({ name: "", description: "" }); // Reset input fields
+      setCategoryData({ name: "" }); // Reset input fields
       toast({
         title: editingCategory ? "Category updated" : "Category created",
       });
@@ -133,7 +132,7 @@ const AdminCategories = () => {
               if (!open) {
                 // Reset form when closing dialog
                 setEditingCategory(null);
-                setCategoryData({ name: "", description: "" });
+                setCategoryData({ name: "" });
               }
             }}
           >
@@ -156,18 +155,6 @@ const AdminCategories = () => {
                     value={categoryData.name}
                     onChange={(e) =>
                       setCategoryData({ ...categoryData, name: e.target.value })
-                    }
-                  />
-                </div>
-                <div>
-                  <Label>Description</Label>
-                  <Input
-                    value={categoryData.description}
-                    onChange={(e) =>
-                      setCategoryData({
-                        ...categoryData,
-                        description: e.target.value,
-                      })
                     }
                   />
                 </div>
@@ -197,7 +184,6 @@ const AdminCategories = () => {
                         setEditingCategory(category);
                         setCategoryData({
                           name: category.name,
-                          description: category.description || "",
                         });
                         setShowDialog(true);
                       }}
@@ -209,9 +195,6 @@ const AdminCategories = () => {
                     </Button>
                   </div>
                 </div>
-                {category.description && (
-                  <p className="text-sm text-muted-foreground mt-1">{category.description}</p>
-                )}
               </CardHeader>
               <CardContent className="pt-2">
                 <RelatedProducts categoryId={category.id} />

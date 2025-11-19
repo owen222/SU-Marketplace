@@ -15,6 +15,7 @@ import AdminProducts from "./pages/admin/Products";
 import AdminCategories from "./pages/admin/Categories";
 import AdminOrders from "./pages/admin/Orders";
 import AdminAnalytics from "./pages/admin/Analytics";
+import AdminModerationQueue from "./pages/admin/ModerationQueue";
 import NotFound from "./pages/NotFound";
 import Login from "./pages/Login";
 import MongoTest from "./pages/MongoTest";
@@ -41,6 +42,7 @@ const App = () => (
           <Route path="/admin/categories" element={<AdminCategories />} />
           <Route path="/admin/orders" element={<AdminOrders />} />
           <Route path="/admin/analytics" element={<AdminAnalytics />} />
+          <Route path="/admin/moderation" element={<AdminModerationQueue />} />
           <Route path="/mongo/test" element={<MongoTest />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

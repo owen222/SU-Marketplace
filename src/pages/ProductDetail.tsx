@@ -2,7 +2,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, ShoppingCart, Star } from "lucide-react";
+import { ArrowLeft, ShoppingCart, Star, Flag } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/auth/AuthContext";
@@ -41,6 +41,55 @@ const ProductDetail = () => {
   const queryClient = useQueryClient();
   const [reviewText, setReviewText] = useState("");
   const [rating, setRating] = useState(5);
+  const [reportStatus, setReportStatus] = useState<Record<string, { isReporting: boolean; isReported: boolean; reason: string }>>({});
+  const reportReasons = ["Spam", "Abuse", "Inappropriate", "Other"]
+  const [activeReportReviewId, setActiveReportReviewId] = useState<string | null>(null);
+
+  const handleReport = async (reviewId: string) => {
+    if (!user) {
+      toast({
+        title: "Please sign in to report",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const reason = reportStatus[reviewId]?.reason;
+    if (!reason) return;
+
+    setReportStatus(prev => ({
+      ...prev,
+      [reviewId]: { ...prev[reviewId], isReporting: true },
+    }));
+
+    try {
+      await mongoService.create("moderationQueue", {
+        target: { type: "review", id: reviewId },
+        status: "open",
+        reports: [
+          {
+            user_id: user?.id || "anonymous",
+            reason,
+            timestamp: new Date().toISOString(),
+          },
+        ],
+      });
+
+      toast({ title: "Review reported. Thank you for your feedback." });
+      
+      setReportStatus(prev => ({
+        ...prev,
+        [reviewId]: { ...prev[reviewId], isReporting: false, isReported: true },
+      }));
+      setActiveReportReviewId(null);
+    } catch (err) {
+      toast({ title: "Failed to report review." });
+      setReportStatus(prev => ({
+        ...prev,
+        [reviewId]: { ...prev[reviewId], isReporting: false },
+      }));
+    }
+  };
 
   const { data: product, isLoading } = useQuery<ProductRow | null>({
     queryKey: ["product", productId],
@@ -426,6 +475,7 @@ const ProductDetail = () => {
                   .map((review) => {
                     // Use current profile name if available, otherwise fall back to stored userName
                     const displayName = profileNames[review.userId] || review.userName;
+                    const status = reportStatus[review._id] ?? {isReporting: false, isReported: false, reason: reportReasons[0]};
                     
                     return (
                       <Card key={review._id}>
@@ -459,6 +509,62 @@ const ProductDetail = () => {
                                       }`}
                                     />
                                   ))}
+                                  <div className="relative">
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      disabled={reportStatus[review._id]?.isReported}
+                                      onClick={() => {
+                                        if (!user) {
+                                          toast({
+                                            title: "Please sign in to report",
+                                            variant: "destructive",
+                                          });
+                                          return;
+                                        }
+                                        setActiveReportReviewId(
+                                          activeReportReviewId === review._id ? null : review._id
+                                        );
+                                      }}
+                                      className="flex ml-3 items-center gap-1"
+                                    >
+                                      <Flag className="h-4 w-4" />
+                                      {reportStatus[review._id]?.isReported ? "Reported" : "Report"}
+                                    </Button>
+
+                                    {/* Dropdown */}
+                                    {activeReportReviewId === review._id && !reportStatus[review._id]?.isReported && (
+                                      <div className="absolute right-0 mt-1 p-2 border rounded-md bg-gray-50 space-y-2 w-56 z-10">
+                                        <label className="block text-sm font-medium text-gray-700">Select reason</label>
+                                        <select
+                                          value={reportStatus[review._id]?.reason || ""}
+                                          onChange={(e) =>
+                                            setReportStatus(prev => ({
+                                              ...prev,
+                                              [review._id]: { ...prev[review._id], reason: e.target.value },
+                                            }))
+                                          }
+                                          className="w-full border-gray-300 rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                                        >
+                                          <option value="">-- Choose reason --</option>
+                                          {reportReasons.map(reason => (
+                                            <option key={reason} value={reason.toLowerCase()}>
+                                              {reason}
+                                            </option>
+                                          ))}
+                                        </select>
+
+                                        <Button
+                                          size="sm"
+                                          onClick={() => handleReport(review._id)}
+                                          disabled={!reportStatus[review._id]?.reason || reportStatus[review._id]?.isReporting}
+                                          className="w-full"
+                                        >
+                                          {reportStatus[review._id]?.isReporting ? "Reporting..." : "Submit"}
+                                        </Button>
+                                      </div>
+                                    )}
+                                  </div>
                                 </div>
                               </div>
                               <p className="text-muted-foreground">{review.comment}</p>

@@ -11,6 +11,7 @@ import { Navbar } from "@/components/Navbar";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/auth/AuthContext";
 import { ChevronDown, ChevronsLeft, ChevronLeft, ChevronRight, ChevronsRight } from "lucide-react";
+import { mongoService } from "@/integrations/mongo/mongoService";
 
 // Types
 type Product = {
@@ -114,7 +115,9 @@ const OrderDrawer = ({ order }: { order: NestedOrder }) => (
           </div>
           <div className="rounded-lg border p-3">
             <div className="text-sm font-medium mb-1">Shipment</div>
-            <div className="text-sm">Status: {order.shipment?.status ?? "Pending"}</div>
+            <div className="text-sm">
+              Status: {(order as any).mongoStatus ?? order.shipment?.status ?? "Pending"}
+            </div>
             <div className="text-xs text-muted-foreground">
               {order.shipment?.carrier
                 ? `Carrier: ${order.shipment.carrier}`
@@ -225,6 +228,25 @@ const AdminOrders = () => {
     enabled: !!role && role === "admin",
   });
 
+  const { data: mongoShipments } = useQuery({
+    queryKey: ["mongo-shipment-status"],
+    queryFn: async () => {
+      const results = await mongoService.read("shipments", {}, 500);
+
+      // group by order_id → get latest timestamp
+      const map: Record<number, any> = {};
+
+      results.forEach((event: any) => {
+        const oid = Number(event.order_id);
+        if (!map[oid] || new Date(event.timestamp) > new Date(map[oid].timestamp)) {
+          map[oid] = event;
+        }
+      });
+
+      return map; // { orderId → latest event }
+    },
+  });
+
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -295,7 +317,15 @@ const AdminOrders = () => {
                       .join(", ");
                     const more = Math.max((order.order_item?.length ?? 0) - 2, 0);
                     const paymentStatus = order.payment?.status ?? "Pending";
-                    const shipmentStatus = order.shipment?.status ?? "Pending";
+                    // const shipmentStatus = order.shipment?.status ?? "Pending";
+
+                    const mongoEvent = mongoShipments?.[order.id];
+                    const shipmentStatus =
+                      mongoEvent?.status ??
+                      order.shipment?.status ??
+                      "Pending";
+
+                    (order as any).mongoStatus = mongoEvent?.status;
 
                     return (
                       <TableRow key={order.id} className="hover:bg-muted/40 transition-colors">

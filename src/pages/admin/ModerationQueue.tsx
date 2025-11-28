@@ -70,13 +70,7 @@ const AdminModerationQueue = () => {
   const queryClient = useQueryClient();
 
   const updateStatusMutation = useMutation({
-    mutationFn: async ({
-      id,
-      status,
-    }: {
-      id: string;
-      status: string;
-    }) => {
+    mutationFn: async ({ id, status }: { id: string; status: string; }) => {
       return await mongoService.update(
         "moderationQueue",
         { _id: id },
@@ -84,6 +78,26 @@ const AdminModerationQueue = () => {
       );
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["moderation-queue"] });
+    },
+  });
+
+  const updateCommentMutation = useMutation({
+    mutationFn: async ({ reviewId }: { reviewId: string }) => {
+      await mongoService.update(
+        "reviews",
+        { _id: reviewId },
+        { comment: "This comment is no longer available." }
+      );
+
+      await mongoService.update(
+        "moderationQueue",
+        { "target.id": reviewId },
+        { status: "resolved" }
+      );
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["reviews"] });
       queryClient.invalidateQueries({ queryKey: ["moderation-queue"] });
     },
   });
@@ -143,7 +157,7 @@ const AdminModerationQueue = () => {
             <div>
               <CardTitle className="text-xl font-semibold">All Reports</CardTitle>
               <p className="text-sm text-muted-foreground">
-                View reports
+                View reports, manage statuses, deem inappropriate content, delete reports
               </p>
             </div>
           </CardHeader>
@@ -188,7 +202,7 @@ const AdminModerationQueue = () => {
                 ) : (
                   <TableRow>
                     <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
-                      No moderation items found.
+                      No reports found.
                     </TableCell>
                   </TableRow>
                 )}
@@ -350,6 +364,17 @@ const AdminModerationQueue = () => {
               </AlertDialogHeader>
 
               <AlertDialogFooter className="flex justify-between">
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    if (detailItem?.target?.id) {
+                      updateCommentMutation.mutate({ reviewId: detailItem.target.id });
+                      setDetailItem(null);
+                    }
+                  }}
+                >
+                  Deem Inappropriate
+                </Button>
                 {/* DELETE BUTTON */}
                 <AlertDialog>
                   <AlertDialogTrigger asChild>

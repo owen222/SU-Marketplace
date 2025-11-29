@@ -63,7 +63,7 @@ const ProductDetail = () => {
     }));
 
     try {
-      await mongoService.create("moderationQueue", {
+      await mongoService.create("moderation_queue", {
         target: { type: "review", id: reviewId },
         status: "open",
         reports: [

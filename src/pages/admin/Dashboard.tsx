@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Package, ShoppingBag, CreditCard, Truck, BarChart3, FolderTree } from "lucide-react";
+import { ArrowLeft, Package, ShoppingBag, CreditCard, Truck, BarChart3, FolderTree, Flag } from "lucide-react";
 import { useEffect } from "react";
 import { useAuth } from "@/auth/AuthContext";
 import { Navbar } from "@/components/Navbar";
@@ -131,7 +131,7 @@ const AdminDashboard = () => {
                 <ShoppingBag className="h-8 w-8" />
                 <div>
                   <CardTitle>Orders</CardTitle>
-                  <p className="text-sm text-muted-foreground">View and manage orders</p>
+                  <p className="text-sm text-muted-foreground">View orders</p>
                 </div>
               </div>
             </CardHeader>
@@ -144,6 +144,18 @@ const AdminDashboard = () => {
                 <div>
                   <CardTitle>Analytics</CardTitle>
                   <p className="text-sm text-muted-foreground">View sales and performance data</p>
+                </div>
+              </div>
+            </CardHeader>
+          </Card>
+
+          <Card className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => navigate("/admin/moderation")}>
+            <CardHeader>
+              <div className="flex items-center gap-4">
+                <Flag className="h-8 w-8" />
+                <div>
+                  <CardTitle>Moderation Queue</CardTitle>
+                  <p className="text-sm text-muted-foreground">View and manage flagged content</p>
                 </div>
               </div>
             </CardHeader>

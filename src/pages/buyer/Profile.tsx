@@ -323,7 +323,7 @@ const Profile = () => {
         <h1 className="text-3xl font-bold mb-8">My Profile</h1>
 
         {/* My Orders link */}
-        <Card className="mb-6 cursor-pointer hover:bg-accent transition-colors" onClick={() => navigate("/orders")}>
+        <Card className="mb-6 cursor-pointer hover:bg-accent transition-colors" onClick={() => navigate("/buyer/orders")}>
           <CardContent className="p-6">
             <div className="flex items-center">
               <Package className="mr-3 h-5 w-5" />

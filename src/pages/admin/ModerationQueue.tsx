@@ -72,7 +72,7 @@ const AdminModerationQueue = () => {
   const updateStatusMutation = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: string; }) => {
       return await mongoService.update(
-        "moderationQueue",
+        "moderation_queue",
         { _id: id },
         { status }
       );
@@ -91,7 +91,7 @@ const AdminModerationQueue = () => {
       );
 
       await mongoService.update(
-        "moderationQueue",
+        "moderation_queue",
         { "target.id": reviewId },
         { status: "resolved" }
       );
@@ -104,7 +104,7 @@ const AdminModerationQueue = () => {
   
   const deleteItemMutation = useMutation({
     mutationFn: async (id: string) => {
-      return await mongoService.delete("moderationQueue", { _id: id });
+      return await mongoService.delete("moderation_queue", { _id: id });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["moderation-queue"] });
@@ -114,7 +114,7 @@ const AdminModerationQueue = () => {
   const { data: moderationItems, isLoading, isError, error } = useQuery<ModerationQueueItem[]>({
     queryKey: ["moderation-queue"],
     queryFn: async () => {
-      return await mongoService.read("moderationQueue", {}, 100);
+      return await mongoService.read("moderation_queue", {}, 100);
     },
     enabled: !!role && role === "admin",
   });

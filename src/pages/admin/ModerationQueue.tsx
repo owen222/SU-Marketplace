@@ -1,10 +1,9 @@
 import { useNavigate } from "react-router-dom";
-import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { mongoService } from "@/integrations/mongo/mongoService";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Navbar } from "@/components/Navbar";
 import { ArrowLeft, ChevronDown, ChevronsLeft, ChevronLeft, ChevronRight, ChevronsRight } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -23,98 +22,21 @@ type ModerationQueueItem = {
   reports: Report[];
 };
 
-type Review = {
-  _id: string;
-  productId: number;
-  userId: string;
-  userName: string;
-  rating: number;
-  comment: string;
-  createdAt: string;
-};
-
 const AdminModerationQueue = () => {
   const navigate = useNavigate();
   const { user, role } = useAuth();
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(5);
-  const [detailItem, setDetailItem] = useState<ModerationQueueItem | null>(null);
 
   useEffect(() => {
     if (!user) navigate("/login");
     else if (role !== "admin") navigate("/");
   }, [user, role, navigate]);
 
-  const truncate = (str: string, maxLength: number) =>
-    str.length > maxLength ? str.slice(0, maxLength) + "…" : str;
-
-  const reviewQuery = useQuery<Review | null>({
-    queryKey: ["reviews", detailItem?.target.id],
-    queryFn: async () => {
-      if (!detailItem?.target.id) return null;
-
-      try {
-        const result = await mongoService.read("reviews");
-        const review = result.find((r: Review) => r._id === detailItem.target.id);
-
-        return review || null;
-      } catch (e) {
-        return null;
-      }
-    },
-    enabled: !!detailItem?.target.id,
-    staleTime: 0,
-    refetchOnMount: true,
-  });
-
-  const queryClient = useQueryClient();
-
-  const updateStatusMutation = useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: string; }) => {
-      return await mongoService.update(
-        "moderation_queue",
-        { _id: id },
-        { status }
-      );
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["moderation-queue"] });
-    },
-  });
-
-  const updateCommentMutation = useMutation({
-    mutationFn: async ({ reviewId }: { reviewId: string }) => {
-      await mongoService.update(
-        "reviews",
-        { _id: reviewId },
-        { comment: "This comment is no longer available." }
-      );
-
-      await mongoService.update(
-        "moderation_queue",
-        { "target.id": reviewId },
-        { status: "resolved" }
-      );
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["reviews"] });
-      queryClient.invalidateQueries({ queryKey: ["moderation-queue"] });
-    },
-  });
-  
-  const deleteItemMutation = useMutation({
-    mutationFn: async (id: string) => {
-      return await mongoService.delete("moderation_queue", { _id: id });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["moderation-queue"] });
-    }
-  });
-
   const { data: moderationItems, isLoading, isError, error } = useQuery<ModerationQueueItem[]>({
     queryKey: ["moderation-queue"],
     queryFn: async () => {
-      return await mongoService.read("moderation_queue", {}, 100);
+      return await mongoService.read("moderationQueue", {}, 100);
     },
     enabled: !!role && role === "admin",
   });
@@ -157,7 +79,7 @@ const AdminModerationQueue = () => {
             <div>
               <CardTitle className="text-xl font-semibold">All Reports</CardTitle>
               <p className="text-sm text-muted-foreground">
-                View reports, manage statuses, deem inappropriate content, delete reports
+                View moderation items
               </p>
             </div>
           </CardHeader>
@@ -169,40 +91,38 @@ const AdminModerationQueue = () => {
                   <TableHead className="w-[120px]">Review ID</TableHead>
                   <TableHead>Type</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="min-w-[160px]">User</TableHead>
-                  <TableHead className="min-w-[100px]">Reason</TableHead>
-                  <TableHead className="text-center">Actions</TableHead>
+                  <TableHead>User</TableHead>
+                  <TableHead>Reason</TableHead>
                 </TableRow>
               </TableHeader>
 
               <TableBody>
                 {paginatedItems?.length ? (
-                  paginatedItems.map((item) => {
-                    const reports = item.reports && item.reports.length > 0 ? item.reports : [{ user_id: "-", reason: "-" }];
-
-                    return reports.map((rpt, idx) => (
-                      <TableRow key={`${item._id}-${idx}`} className="hover:bg-muted/40 transition-colors">
-                        <TableCell className="font-mono text-sm">{truncate(item.target?.id || "-", 8)}</TableCell>
-                        <TableCell>{item.target?.type || "-"}</TableCell>
-                        <TableCell>{item.status || "-"}</TableCell>
-                        <TableCell>{truncate(rpt.user_id, 15)}</TableCell>
-                        <TableCell>{rpt.reason}</TableCell>
-                        <TableCell className="text-center">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => setDetailItem(item)}
-                          >
-                            View Details
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ));
-                  })
+                  paginatedItems.flatMap((item) =>
+                    (item.reports || []).length
+                      ? item.reports.map((rpt, idx) => (
+                          <TableRow key={`${item._id}-${idx}`} className="hover:bg-muted/40 transition-colors">
+                            <TableCell className="font-mono text-sm">{item.target?.id || "-"}</TableCell>
+                            <TableCell>{item.target?.type || "-"}</TableCell>
+                            <TableCell>{item.status || "-"}</TableCell>
+                            <TableCell>{rpt.user_id || "-"}</TableCell>
+                            <TableCell>{rpt.reason || "-"}</TableCell>
+                          </TableRow>
+                        ))
+                      : [
+                          <TableRow key={item._id} className="hover:bg-muted/40 transition-colors">
+                            <TableCell className="font-mono text-sm">{item.target?.id || "-"}</TableCell>
+                            <TableCell>{item.target?.type || "-"}</TableCell>
+                            <TableCell>{item.status || "-"}</TableCell>
+                            <TableCell>-</TableCell>
+                            <TableCell>-</TableCell>
+                          </TableRow>,
+                        ]
+                  )
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
-                      No reports found.
+                    <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
+                      No moderation items found.
                     </TableCell>
                   </TableRow>
                 )}
@@ -303,120 +223,6 @@ const AdminModerationQueue = () => {
             </div>
           </CardContent>
         </Card>
-        {/* VIEW DETAILS MODAL */}
-        {detailItem && (
-          <AlertDialog open={!!detailItem} onOpenChange={() => {
-            setDetailItem(null);
-          }}>
-          <AlertDialogContent className="max-w-lg">
-            <AlertDialogHeader>
-              <AlertDialogTitle>Report Details</AlertDialogTitle>
-                <AlertDialogDescription asChild>
-                  <div className="space-y-4 mt-4">
-                    <div>
-                      <p className="font-semibold">Review Content:</p>
-                      {reviewQuery.isLoading ? (
-                        <p className="text-sm text-muted-foreground">Loading review...</p>
-                      ) : reviewQuery.isError ? (
-                        <p className="text-sm text-red-500">Error loading review</p>
-                      ) : (
-                        <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                          {reviewQuery.data?.comment || "No content available."}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <p className="font-semibold mb-1">Reported by:</p>
-                      <ul className="list-disc ml-4 text-sm text-muted-foreground">
-                        {detailItem.reports?.map((r, idx) => (
-                          <li key={`${r.user_id}-${idx}`}>
-                            <strong>User:</strong> {r.user_id}
-                          </li>
-                        ))}
-                        {detailItem.reports?.map((r, idx) => (
-                          <li key={`reason-${r.user_id}-${idx}`}>
-                            <strong>Reason:</strong> {r.reason}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div>
-                      <p className="font-semibold mb-1">Status:</p>
-                      <select
-                        className="border rounded px-3 py-1"
-                        defaultValue={detailItem.status}
-                        onChange={(e) =>
-                          updateStatusMutation.mutate({
-                            id: detailItem._id,
-                            status: e.target.value,
-                          })
-                        }
-                      >
-                        <option value="open">Open</option>
-                        <option value="in_review">In review</option>
-                        <option value="resolved">Resolved</option>
-                      </select>
-                    </div>
-                  </div>
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-
-              <AlertDialogFooter className="flex justify-between">
-                <Button
-                  size="sm"
-                  onClick={() => {
-                    if (detailItem?.target?.id) {
-                      updateCommentMutation.mutate({ reviewId: detailItem.target.id });
-                      setDetailItem(null);
-                    }
-                  }}
-                >
-                  Deem Inappropriate
-                </Button>
-                {/* DELETE BUTTON */}
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button size="sm" variant="destructive">
-                      Delete
-                    </Button>
-                  </AlertDialogTrigger>
-
-                  {/* DELETE CONFIRMATION MODAL */}
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Delete this review?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        This action cannot be undone. This will permanently remove this item from the moderation queue.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogAction
-                        onClick={() => {
-                          if (detailItem) deleteItemMutation.mutate(detailItem._id);
-                          setDetailItem(null);
-                        }}
-                      >
-                        Yes
-                      </AlertDialogAction>
-                      <AlertDialogCancel>No</AlertDialogCancel>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-
-                {/* CANCEL BUTTON */}
-                <AlertDialogCancel
-                  onClick={() => {
-                    setDetailItem(null);
-                  }}
-                >
-                  Cancel
-                </AlertDialogCancel>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        )}
       </div>
     </div>
   );

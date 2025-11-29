@@ -2,15 +2,19 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card";
-import { Trash2, Plus, Minus, ArrowLeft, CreditCard,
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Trash2, Plus, Minus, ArrowLeft, CreditCard,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/auth/AuthContext";
-import {mongoService} from "@/integrations/mongo/mongoService";
+import { mongoService } from "@/integrations/mongo/mongoService";
+import { useTrackClick } from "@/lib/Recommendation";
+import { handleViewDetails } from "@/lib/Recommendation";
+// import { useProductNavigation } from "@/lib/Recommendation";
 
 // As requested: Manually defined types
 type ProductRow = {
@@ -20,6 +24,11 @@ type ProductRow = {
   price: number;
   stock: number;
   image_url?: string | null;
+};
+
+type TrackData = {
+  userId: string;
+  categoryId: number;
 };
 
 // As requested: A manual type for the joined cart item
@@ -39,20 +48,6 @@ const initialRecommended = {
   category_clicks: []
 };
 
-const initialRecID = {
-  id: 0,
-  title: "",
-  price: 0,
-  image_url: "",
-}
-
-type RecommendedStruct = {
-  user_id: number;
-  recommended_product_id: Array<number>;
-  category_clicks: {number: number};
-  // category_clicks: Array<Map<number, number>>;
-}
-
 type RecommendedDoc = {
   _id?: string;
   user_id: string;
@@ -65,6 +60,7 @@ type RecommendedDetails = {
   title: string;
   price: number;
   image_url: string;
+  product_category: { category_id: number }[];
 }
 
 // Placeholder recommended products
@@ -74,43 +70,43 @@ const recommendedProducts: {
   price: number;
   image_url: string;
 }[] = [
-  {
-    id: 1,
-    title: "Placeholder Product 1",
-    price: 19.99,
-    image_url: "https://via.placeholder.com/300x200?text=Product+1",
-  },
-  {
-    id: 2,
-    title: "Placeholder Product 2",
-    price: 24.5,
-    image_url: "https://via.placeholder.com/300x200?text=Product+2",
-  },
-  {
-    id: 3,
-    title: "Placeholder Product 3",
-    price: 9.99,
-    image_url: "https://via.placeholder.com/300x200?text=Product+3",
-  },
-  {
-    id: 4,
-    title: "Placeholder Product 4",
-    price: 15.0,
-    image_url: "https://via.placeholder.com/300x200?text=Product+4",
-  },
-  {
-    id: 5,
-    title: "Placeholder Product 5",
-    price: 32.99,
-    image_url: "https://via.placeholder.com/300x200?text=Product+5",
-  },
-  {
-    id: 6,
-    title: "Placeholder Product 6",
-    price: 12.49,
-    image_url: "https://via.placeholder.com/300x200?text=Product+6",
-  },
-];
+    {
+      id: 1,
+      title: "Placeholder Product 1",
+      price: 19.99,
+      image_url: "https://via.placeholder.com/300x200?text=Product+1",
+    },
+    {
+      id: 2,
+      title: "Placeholder Product 2",
+      price: 24.5,
+      image_url: "https://via.placeholder.com/300x200?text=Product+2",
+    },
+    {
+      id: 3,
+      title: "Placeholder Product 3",
+      price: 9.99,
+      image_url: "https://via.placeholder.com/300x200?text=Product+3",
+    },
+    {
+      id: 4,
+      title: "Placeholder Product 4",
+      price: 15.0,
+      image_url: "https://via.placeholder.com/300x200?text=Product+4",
+    },
+    {
+      id: 5,
+      title: "Placeholder Product 5",
+      price: 32.99,
+      image_url: "https://via.placeholder.com/300x200?text=Product+5",
+    },
+    {
+      id: 6,
+      title: "Placeholder Product 6",
+      price: 12.49,
+      image_url: "https://via.placeholder.com/300x200?text=Product+6",
+    },
+  ];
 
 const Cart = () => {
   const navigate = useNavigate();
@@ -120,46 +116,27 @@ const Cart = () => {
   // index for recommended product carousel
   const [startIndex, setStartIndex] = useState(0);
   const itemsPerPage = 4;
-
-  //  const visibleRecommendations = Array.from({ length: itemsPerPage }, (_, idx) => {
-  //   const actualIndex =
-  //     recommendedProducts.length === 0
-  //       ? 0
-  //       : (startIndex + idx) % recommendedProducts.length;
-  //   return recommendedProducts[actualIndex];
-  // });
-
-  // const handleNext = () => {
-  //   if (recommendedProducts.length === 0) return;
-  //   setStartIndex((prev) => (prev + itemsPerPage) % recommendedProducts.length);
-  // };
-
-  // const handlePrev = () => {
-  //   if (recommendedProducts.length === 0) return;
-  //   setStartIndex((prev) =>
-  //     (prev - itemsPerPage + recommendedProducts.length) %
-  //     recommendedProducts.length
-  //   );
-  // };
+  const { mutateAsync:useTrack} = useTrackClick();
+  // const { viewDetails } = useProductNavigation();
 
   useEffect(() => {
     if (!user) navigate("/login");
   }, [user, navigate]);
 
 
-  const {data: user_objects, 
-    status: recommended_status, error: recommendError, 
+  const { data: user_objects,
+    status: recommended_status, error: recommendError,
     isLoading: recommendedLoading } = useQuery<RecommendedDoc[]>({
-    queryKey: ["user_id", user?.id],
-    queryFn: async () => {
-      if (!user) return [];
-      const result = await mongoService.read("recommended_product", {user_id: user.id}, 1);
-      // console.log("results:", result);
-      return result ?? [];
-    },
-    initialData: [],
-    enabled: !!user?.id,
-  });
+      queryKey: ["user_id", user?.id],
+      queryFn: async () => {
+        if (!user) return [];
+        const result = await mongoService.read("recommended_product", { user_id: user.id }, 1);
+        // console.log("results:", result);
+        return result ?? [];
+      },
+      initialData: [],
+      enabled: !!user?.id,
+    });
   if (recommendError) {
     console.error("Query Error: ", recommendError);
   }
@@ -176,36 +153,29 @@ const Cart = () => {
   };
   const recommended_array: number[] = recommended_products_state.recommended_product_ids || [];
   console.log("Recommended IDs: ", recommended_array);
-  console.log("category clicks: ", recommended_products_state.category_clicks);
+  // console.log("category clicks: ", recommended_products_state.category_clicks);
 
-  
-  const {data: recommended_objects = [], isLoading: detailsLoading} = useQuery<RecommendedDetails[]>({
+
+  const { data: recommended_objects = [], isLoading: detailsLoading } = useQuery<RecommendedDetails[]>({
     queryKey: ["retrieve_recommended", recommended_array],
     queryFn: async () => {
-      if (!recommended_array || recommended_array.length ===0) {
+      if (!recommended_array || recommended_array.length === 0) {
         return [];
       }
 
       const { data, error } = await supabase
-      .from("product")
-      .select("id, title, price, image_url")
-      .in("id", recommended_array);
+        .from("product")
+        .select("id, title, price, image_url, product_category:product_category(category_id)")
+        .in("id", recommended_array);
       if (error) {
-      throw new Error(error.message);
+        throw new Error(error.message);
       }
-      return data ?? [];
+      return (data as unknown as RecommendedDetails[]) ?? [];
     },
     enabled: recommended_array.length > 0,
     initialData: [],
   });
   console.log("recommend_details", recommended_objects);
-
-  // const visibleRecommendations = recommended_objects && recommended_objects.length > 0 ? 
-  // Array.from({ length: itemsPerPage }, (_, idx) => {
-  //     const actualIndex = (startIndex + idx) % recommended_objects.length;
-  //   return recommended_objects[actualIndex];
-  // })
-  // : [];
 
   const visibleRecommendations: RecommendedDetails[] =
     recommended_objects && recommended_objects.length > 0
@@ -214,10 +184,10 @@ const Cart = () => {
         ? recommended_objects
         // If more than 4, keep your carousel behaviour
         : Array.from({ length: itemsPerPage }, (_, idx) => {
-            const actualIndex =
-              (startIndex + idx) % recommended_objects.length;
-            return recommended_objects[actualIndex];
-          })
+          const actualIndex =
+            (startIndex + idx) % recommended_objects.length;
+          return recommended_objects[actualIndex];
+        })
       : [];
 
   const handleNext = () => {
@@ -308,6 +278,22 @@ const Cart = () => {
       0
     ) || 0;
 
+  // Define the detailed handler
+  const handleViewDetails = (productId: number, categoryId?: number, userId?: string) => {
+    console.log("Entering");
+    if (user?.id && typeof categoryId === "number") {
+      const trackData : TrackData = {
+        userId: user.id,
+        categoryId: categoryId
+      }
+      useTrack(trackData);
+    } else {
+      console.warn("User not logged in or categoryId missing, cannot track click.");
+    }
+
+    navigate(`/product/${productId}`);
+  };
+
   if (isLoading || recommendedLoading || detailsLoading) return <div className="p-8">Loading...</div>;
 
   return (
@@ -382,7 +368,8 @@ const Cart = () => {
                           variant="outline"
                           size="sm"
                           className="mt-3 w-full"
-                          onClick={() => navigate(`/products/${product.id}`)}
+                          // onClick={() => navigate(`/product/${product.id}`)}
+                          onClick={() => handleViewDetails(product.id, product.product_category?.[0]?.category_id, user.id)}
                         >
                           View details
                         </Button>

@@ -13,8 +13,6 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/auth/AuthContext";
 import { mongoService } from "@/integrations/mongo/mongoService";
 import { useTrackClick } from "@/lib/Recommendation";
-import { handleViewDetails } from "@/lib/Recommendation";
-// import { useProductNavigation } from "@/lib/Recommendation";
 
 // As requested: Manually defined types
 type ProductRow = {
@@ -41,13 +39,6 @@ type CartItemWithProduct = {
   product: ProductRow; // Nested product
 };
 
-const initialRecommended = {
-  _id: 0,
-  user_id: 0,
-  recommended_product_id: [],
-  category_clicks: []
-};
-
 type RecommendedDoc = {
   _id?: string;
   user_id: string;
@@ -63,51 +54,6 @@ type RecommendedDetails = {
   product_category: { category_id: number }[];
 }
 
-// Placeholder recommended products
-const recommendedProducts: {
-  id: number;
-  title: string;
-  price: number;
-  image_url: string;
-}[] = [
-    {
-      id: 1,
-      title: "Placeholder Product 1",
-      price: 19.99,
-      image_url: "https://via.placeholder.com/300x200?text=Product+1",
-    },
-    {
-      id: 2,
-      title: "Placeholder Product 2",
-      price: 24.5,
-      image_url: "https://via.placeholder.com/300x200?text=Product+2",
-    },
-    {
-      id: 3,
-      title: "Placeholder Product 3",
-      price: 9.99,
-      image_url: "https://via.placeholder.com/300x200?text=Product+3",
-    },
-    {
-      id: 4,
-      title: "Placeholder Product 4",
-      price: 15.0,
-      image_url: "https://via.placeholder.com/300x200?text=Product+4",
-    },
-    {
-      id: 5,
-      title: "Placeholder Product 5",
-      price: 32.99,
-      image_url: "https://via.placeholder.com/300x200?text=Product+5",
-    },
-    {
-      id: 6,
-      title: "Placeholder Product 6",
-      price: 12.49,
-      image_url: "https://via.placeholder.com/300x200?text=Product+6",
-    },
-  ];
-
 const Cart = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -116,66 +62,70 @@ const Cart = () => {
   // index for recommended product carousel
   const [startIndex, setStartIndex] = useState(0);
   const itemsPerPage = 4;
-  const { mutateAsync:useTrack} = useTrackClick();
-  // const { viewDetails } = useProductNavigation();
+  const { mutateAsync: useTrack } = useTrackClick();
 
   useEffect(() => {
     if (!user) navigate("/login");
   }, [user, navigate]);
 
+  const { data: user_objects, error: recommendError, isLoading: recommendedLoading } = useQuery<RecommendedDoc[]>({
+    queryKey: ["user_id", user?.id],
+    queryFn: async () => {
+      if (!user) return [];
+      const result = await mongoService.read("recommended_product", { user_id: user.id }, 1);
+      return result ?? [];
+    },
+    initialData: [],
+    enabled: !!user?.id,
+  });
 
-  const { data: user_objects,
-    status: recommended_status, error: recommendError,
-    isLoading: recommendedLoading } = useQuery<RecommendedDoc[]>({
-      queryKey: ["user_id", user?.id],
-      queryFn: async () => {
-        if (!user) return [];
-        const result = await mongoService.read("recommended_product", { user_id: user.id }, 1);
-        // console.log("results:", result);
-        return result ?? [];
-      },
-      initialData: [],
-      enabled: !!user?.id,
-    });
   if (recommendError) {
     console.error("Query Error: ", recommendError);
   }
-  console.log("User Ids: ", user.id);
-  console.log("Query Status: ", recommended_status); // <-- This will show "pending", then "success"
-  console.log("User Objects: ", user_objects);
 
   const user_object = user_objects?.[0];
-  console.log("user_object: ", user_object);
-
   const recommended_products_state = {
     recommended_product_ids: user_object?.recommended_product_id,
     category_clicks: user_object?.category_clicks,
   };
   const recommended_array: number[] = recommended_products_state.recommended_product_ids || [];
-  console.log("Recommended IDs: ", recommended_array);
-  // console.log("category clicks: ", recommended_products_state.category_clicks);
-
 
   const { data: recommended_objects = [], isLoading: detailsLoading } = useQuery<RecommendedDetails[]>({
-    queryKey: ["retrieve_recommended", recommended_array],
+    queryKey: ["retrieve_recommended", recommended_products_state.category_clicks],
     queryFn: async () => {
-      if (!recommended_array || recommended_array.length === 0) {
-        return [];
+      const clicks = recommended_products_state.category_clicks || {};
+      const sortedCategories = Object.entries(clicks)
+        .sort(([, a], [, b]) => (b as number) - (a as number))
+        .map(([catId]) => parseInt(catId))
+        .slice(0, 3); // Top 3 categories
+
+      if (sortedCategories.length === 0) {
+        // Fallback to existing logic or return empty
+        if (!recommended_array || recommended_array.length === 0) return [];
+        const { data, error } = await supabase
+          .from("product")
+          .select("id, title, price, image_url, product_category:product_category(category_id)")
+          .in("id", recommended_array);
+        if (error) throw new Error(error.message);
+        return (data as unknown as RecommendedDetails[]) ?? [];
       }
 
       const { data, error } = await supabase
         .from("product")
-        .select("id, title, price, image_url, product_category:product_category(category_id)")
-        .in("id", recommended_array);
+        .select("id, title, price, image_url, product_category!inner(category_id)")
+        .in("product_category.category_id", sortedCategories)
+        .limit(12);
+
       if (error) {
+        console.error("Error fetching recommended products:", error);
         throw new Error(error.message);
       }
+
       return (data as unknown as RecommendedDetails[]) ?? [];
     },
-    enabled: recommended_array.length > 0,
+    enabled: !!user,
     initialData: [],
   });
-  console.log("recommend_details", recommended_objects);
 
   const visibleRecommendations: RecommendedDetails[] =
     recommended_objects && recommended_objects.length > 0
@@ -224,10 +174,10 @@ const Cart = () => {
 
   // Use the new manual type here
   const { data: cartItems, isLoading } = useQuery<CartItemWithProduct[]>({
-    queryKey: ["cart", user?.id], // CHANGED
+    queryKey: ["cart", user?.id],
     queryFn: async () => {
       const { data: cart } = await supabase
-        .from("cart") // CHANGED
+        .from("cart")
         .select("id")
         .eq("user_id", user?.id)
         .limit(1)
@@ -236,7 +186,7 @@ const Cart = () => {
       if (!cart) return [];
 
       const { data, error } = await supabase
-        .from("cart_item") // CHANGED
+        .from("cart_item")
         .select("*, product(*)") // This join is correct
         .eq("cart_id", cart.id);
 
@@ -250,23 +200,21 @@ const Cart = () => {
   const updateQuantity = useMutation({
     mutationFn: async ({ id, qty }: { id: number; qty: number }) => {
       if (qty <= 0) {
-        await supabase.from("cart_item").delete().eq("id", id); // CHANGED
+        await supabase.from("cart_item").delete().eq("id", id);
       } else {
-        await supabase.from("cart_item").update({ qty }).eq("id", id); // CHANGED
+        await supabase.from("cart_item").update({ qty }).eq("id", id);
       }
     },
     onSuccess: () => {
-      // CHANGED: Match the new queryKey
       queryClient.invalidateQueries({ queryKey: ["cart", user?.id] });
     },
   });
 
   const removeItem = useMutation({
     mutationFn: async (id: number) => {
-      await supabase.from("cart_item").delete().eq("id", id); // CHANGED
+      await supabase.from("cart_item").delete().eq("id", id);
     },
     onSuccess: () => {
-      // CHANGED: Match the new queryKey
       queryClient.invalidateQueries({ queryKey: ["cart", user?.id] });
       toast({ title: "Item removed from cart" });
     },
@@ -282,7 +230,7 @@ const Cart = () => {
   const handleViewDetails = (productId: number, categoryId?: number, userId?: string) => {
     console.log("Entering");
     if (user?.id && typeof categoryId === "number") {
-      const trackData : TrackData = {
+      const trackData: TrackData = {
         userId: user.id,
         categoryId: categoryId
       }

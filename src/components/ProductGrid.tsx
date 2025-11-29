@@ -22,7 +22,7 @@ export const ProductGrid = ({
   const { data: products, isLoading, error } = useQuery<ProductCardModel[]>({
     queryKey: ["products", searchQuery, categoryId, sort],
     queryFn: async () => {
-      let q = supabase.from("product").select("*") as any;
+      let q = supabase.from("product").select("*, product_category(category_id)") as any;
 
       const qstr = (searchQuery || "").trim();
       if (qstr) q = q.or(`title.ilike.%${qstr}%,description.ilike.%${qstr}%`);
@@ -34,13 +34,13 @@ export const ProductGrid = ({
       }
 
       switch (sort) {
-        case "price_asc":  q = q.order("price", { ascending: true  }).order("created_at", { ascending: false }); break;
+        case "price_asc": q = q.order("price", { ascending: true }).order("created_at", { ascending: false }); break;
         case "price_desc": q = q.order("price", { ascending: false }).order("created_at", { ascending: false }); break;
-        case "title_asc":  q = q.order("title", { ascending: true  }); break;
+        case "title_asc": q = q.order("title", { ascending: true }); break;
         case "title_desc": q = q.order("title", { ascending: false }); break;
         case "stock_desc": q = q.order("stock", { ascending: false }).order("created_at", { ascending: false }); break;
         case "newest":
-        default:           q = q.order("created_at", { ascending: false }); break;
+        default: q = q.order("created_at", { ascending: false }); break;
       }
 
       const { data, error } = await q;
@@ -53,6 +53,7 @@ export const ProductGrid = ({
         price: Number(row.price),
         stock: Number(row.stock ?? 0),
         image_url: row.image_url ?? null,
+        category_id: row.product_category?.[0]?.category_id, // Extract first category
       })) as ProductCardModel[];
     },
   });

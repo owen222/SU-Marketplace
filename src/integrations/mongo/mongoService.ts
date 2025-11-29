@@ -21,10 +21,7 @@ export const mongoService = {
     const { data, error } = await supabase.functions.invoke('mongo-update', {
       body: { collection, query, update }
     });
-    if (error) {
-      console.log(error);
-      throw error;
-    }
+    if (error) throw error;
     return data;
   },
 

@@ -130,7 +130,7 @@ const AdminDashboard = () => {
                 <ShoppingBag className="h-8 w-8" />
                 <div>
                   <CardTitle>Orders</CardTitle>
-                  <p className="text-sm text-muted-foreground">View and manage orders</p>
+                  <p className="text-sm text-muted-foreground">View orders</p>
                 </div>
               </div>
             </CardHeader>

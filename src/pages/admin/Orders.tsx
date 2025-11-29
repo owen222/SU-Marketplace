@@ -257,7 +257,7 @@ const AdminOrders = () => {
           Back to Dashboard
         </Button>
 
-        <h1 className="text-3xl font-bold mb-8">Orders Management</h1>
+        <h1 className="text-3xl font-bold mb-8">Orders</h1>
 
         <Card className="shadow-sm border">
           <CardHeader className="flex flex-row items-center justify-between pb-4">

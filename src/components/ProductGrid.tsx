@@ -144,7 +144,6 @@ export const ProductGrid = ({
         price: Number(row.price),
         stock: Number(row.stock ?? 0),
         image_url: row.image_url ?? null,
-        category_id: row.product_category?.[0]?.category_id, // Extract first category
       })) as ProductCardModel[];
     },
   });

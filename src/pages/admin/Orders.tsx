@@ -11,6 +11,7 @@ import { Navbar } from "@/components/Navbar";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/auth/AuthContext";
 import { ChevronDown, ChevronsLeft, ChevronLeft, ChevronRight, ChevronsRight } from "lucide-react";
+import { mongoService } from "@/integrations/mongo/mongoService";
 
 // Types
 type Product = {
@@ -72,6 +73,11 @@ type NestedOrder = Order & {
   order_item?: (OrderItem & {
     product?: Product;
   })[];
+
+  // Add MongoDB shipment fields
+  mongoStatus?: string;
+  mongoCarrier?: string;
+  mongoTracking?: string;
 };
 
 // Helpers
@@ -114,13 +120,16 @@ const OrderDrawer = ({ order }: { order: NestedOrder }) => (
           </div>
           <div className="rounded-lg border p-3">
             <div className="text-sm font-medium mb-1">Shipment</div>
-            <div className="text-sm">Status: {order.shipment?.status ?? "Pending"}</div>
+            <div className="text-sm">
+              Status: {(order as any).mongoStatus ?? order.shipment?.status ?? "Pending"}
+            </div>
             <div className="text-xs text-muted-foreground">
-              {order.shipment?.carrier
-                ? `Carrier: ${order.shipment.carrier}`
+              {((order as any).mongoCarrier ?? order.shipment?.carrier) 
+                ? `Carrier: ${(order as any).mongoCarrier ?? order.shipment?.carrier}` 
                 : "—"}
-              {order.shipment?.tracking_no
-                ? ` · TN: ${order.shipment.tracking_no}`
+
+              {((order as any).mongoTracking ?? order.shipment?.tracking_no) 
+                ? ` · TN: ${(order as any).mongoTracking ?? order.shipment?.tracking_no}` 
                 : ""}
             </div>
           </div>
@@ -182,7 +191,14 @@ const AdminOrders = () => {
   const { user, role } = useAuth();
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [draftPage, setDraftPage] = useState(currentPage);
+  const page = currentPage;
+  const limit = rowsPerPage;
 
+  useEffect(() => {
+    setDraftPage(currentPage);
+  }, [currentPage]);
+  
   useEffect(() => {
     if (!user) {
       navigate("/login");
@@ -191,10 +207,13 @@ const AdminOrders = () => {
     }
   }, [user, role, navigate]);
 
-  const { data: adminOrders, isLoading, isError, error } = useQuery<NestedOrder[]>({
-    queryKey: ["admin-orders"],
-    queryFn: async () => {
-      const { data, error } = await supabase
+  const { data: adminOrders, isLoading, isError, error } = useQuery<{ data: NestedOrder[], count: number }>({
+    queryKey: ["admin-orders", currentPage, rowsPerPage],
+    queryFn: async (): Promise<{ data: NestedOrder[]; count: number; }> => {
+      const from = (page - 1) * limit;
+      const to = from + limit - 1;
+
+      const { data, error, count } = await supabase
         .from("order")
         .select(`
           id,
@@ -208,21 +227,39 @@ const AdminOrders = () => {
           payment (
             id, order_id, amount, status
           ),
-          shipment (
-            id, order_id, carrier, tracking_no, status
-          ),
           order_item (
             id, order_id, product_id, qty, unit_price, line_total,
             product (
               id, title, description, price, stock, image_url
             )
           )
-        `);
-
+        `,
+        { count: "exact" }
+      )
+      .range(from, to);
       if (error) throw error;
-      return data as NestedOrder[];
+      return { data: data as NestedOrder[], count: count ?? 0 };
     },
     enabled: !!role && role === "admin",
+  });
+
+  const { data: mongoShipments } = useQuery({
+    queryKey: ["mongo-shipment-status"],
+    queryFn: async () => {
+      const results = await mongoService.read("shipments", {}, 500);
+
+      // group by order_id → get latest timestamp
+      const map: Record<number, any> = {};
+
+      results.forEach((event: any) => {
+        const oid = Number(event.order_id);
+        if (!map[oid] || new Date(event.updated_at) > new Date(map[oid].updated_at)) {
+          map[oid] = event;
+        }
+      });
+
+      return map; // { orderId → latest event }
+    },
   });
 
   if (isLoading) {
@@ -241,13 +278,8 @@ const AdminOrders = () => {
     );
   }
 
-  const totalOrders = adminOrders?.length ?? 0;
+  const totalOrders = adminOrders?.count ?? 0;
   const totalPages = Math.ceil(totalOrders / rowsPerPage);
-
-  const paginatedOrders = adminOrders?.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage
-  );
 
   return (
     <div className="min-h-screen bg-background">
@@ -258,7 +290,7 @@ const AdminOrders = () => {
           Back to Dashboard
         </Button>
 
-        <h1 className="text-3xl font-bold mb-8">Orders Management</h1>
+        <h1 className="text-3xl font-bold mb-8">Orders</h1>
 
         <Card className="shadow-sm border">
           <CardHeader className="flex flex-row items-center justify-between pb-4">
@@ -285,8 +317,14 @@ const AdminOrders = () => {
               </TableHeader>
 
               <TableBody>
-                {paginatedOrders?.length ? (
-                  paginatedOrders.map((order) => {
+                {isLoading ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
+                      Loading orders...
+                    </TableCell>
+                  </TableRow>
+                ) : adminOrders?.data?.length ? (
+                  adminOrders.data.map((order) => {
                     const itemCount =
                       order.order_item?.reduce((sum, i) => sum + (i.qty ?? 0), 0) ?? 0;
                     const preview = (order.order_item ?? [])
@@ -295,7 +333,13 @@ const AdminOrders = () => {
                       .join(", ");
                     const more = Math.max((order.order_item?.length ?? 0) - 2, 0);
                     const paymentStatus = order.payment?.status ?? "Pending";
-                    const shipmentStatus = order.shipment?.status ?? "Pending";
+                    // const shipmentStatus = order.shipment?.status ?? "Pending";
+
+                    const mongoEvent = mongoShipments?.[order.id];
+                    
+                    const shipmentStatus = mongoEvent
+                      ? mongoEvent.status
+                      : order.shipment?.status ?? "Pending";
 
                     return (
                       <TableRow key={order.id} className="hover:bg-muted/40 transition-colors">
@@ -325,7 +369,14 @@ const AdminOrders = () => {
                         <TableCell>{statusBadge(paymentStatus)}</TableCell>
                         <TableCell>{statusBadge(shipmentStatus)}</TableCell>
                         <TableCell className="text-right">
-                          <OrderDrawer order={order} />
+                          <OrderDrawer 
+                            order={{
+                              ...order,
+                              mongoStatus: mongoEvent?.status,
+                              mongoCarrier: mongoEvent?.carrier,
+                              mongoTracking: mongoEvent?.tracking_no,
+                            }} 
+                          />
                         </TableCell>
                       </TableRow>
                     );
@@ -365,7 +416,7 @@ const AdminOrders = () => {
                 <span className="text-muted-foreground">
                   {totalOrders === 0
                     ? "0 of 0 items"
-                    : `${(currentPage - 1) * rowsPerPage + 1}–${Math.min(
+                    : `${(currentPage - 1) * rowsPerPage + 1}-${Math.min(
                         currentPage * rowsPerPage,
                         totalOrders
                       )} of ${totalOrders} rows`}
@@ -396,13 +447,26 @@ const AdminOrders = () => {
                   type="number"
                   min={1}
                   max={totalPages || 1}
-                  value={currentPage}
+                  value={draftPage}
                   onChange={(e) => {
                     const val = Number(e.target.value);
                     if (!isNaN(val)) {
-                      setCurrentPage(
-                        val < 1 ? 1 : val > totalPages ? totalPages : val
-                      );
+                      setDraftPage(val);
+                    }
+                  }}
+                  onBlur={() => {
+                    let page = draftPage;
+                    if (page < 1) page = 1;
+                    if (page > totalPages) page = totalPages;
+                    setCurrentPage(page);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      let page = draftPage;
+                      if (page < 1) page = 1;
+                      if (page > totalPages) page = totalPages;
+                      setCurrentPage(page);
+                      (e.target as HTMLInputElement).blur();
                     }
                   }}
                   className="w-12 border rounded px-2 py-1 text-center 

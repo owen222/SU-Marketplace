@@ -154,6 +154,22 @@ const AdminProducts = () => {
     },
     onError: (error: any) => {
       console.error("Error deleting product:", error);
+
+      // Detect foreign key constraint error
+      if (
+        error.message?.includes("violates foreign key constraint") ||
+        error.message?.includes("order_item_product_id_fkey")
+      ) {
+        toast({
+          title: "Cannot delete product",
+          description:
+            "You cannot delete the product because this product has already been ordered by at least one customer.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Default error
       toast({
         title: "Error deleting product",
         description: error.message || "Something went wrong.",

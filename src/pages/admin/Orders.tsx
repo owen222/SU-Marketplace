@@ -280,7 +280,7 @@ const AdminOrders = () => {
                   <TableHead>Total</TableHead>
                   <TableHead>Payment</TableHead>
                   <TableHead>Shipment</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className="text-center">Actions</TableHead>
                 </TableRow>
               </TableHeader>
 
@@ -324,7 +324,7 @@ const AdminOrders = () => {
                         </TableCell>
                         <TableCell>{statusBadge(paymentStatus)}</TableCell>
                         <TableCell>{statusBadge(shipmentStatus)}</TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="text-center">
                           <OrderDrawer order={order} />
                         </TableCell>
                       </TableRow>

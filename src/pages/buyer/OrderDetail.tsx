@@ -11,6 +11,7 @@ import { ArrowLeft } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { Tables } from "@/integrations/supabase/types";
+import { mongoService } from "@/integrations/mongo/mongoService";
 
 // --- DEFINE FULL TYPES ---
 type OrderItemWithProduct = Tables<"order_item"> & {
@@ -48,6 +49,27 @@ const OrderDetail = () => {
         .select("*, product!inner(*)")
         .eq("order_id", Number(id!));
       return data as OrderItemWithProduct[];
+    },
+    enabled: !!id,
+  });
+
+  // --- FETCH SHIPMENT FROM MONGO (LATEST EVENT) ---
+  const { data: shipment } = useQuery({
+    queryKey: ["shipment-mongo", id],
+    queryFn: async () => {
+      if (!id) return null;
+
+    // read all shipments for this order (limit set reasonably)
+    const results = await mongoService.read("shipments", { order_id: Number(id) }, 500);
+
+    if (!results || results.length === 0) return null;
+
+    // pick the latest by updated_at
+    results.sort(
+      (a: any, b: any) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
+    );
+
+      return results[0]; // return newest shipment
     },
     enabled: !!id,
   });
@@ -98,11 +120,25 @@ const OrderDetail = () => {
       if (error) throw error;
     },
     // [!code focus:6]
-    onSuccess: () => {
+    onSuccess: async () => {
+      // Create Shipment in MongoDB
+      await mongoService.create("shipments", {
+        order_id: Number(id),
+        status: "Pending",
+        carrier: null,
+        tracking_no: null,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      });
+
+      // Feedback
       toast({ title: "Payment Successful!" });
+
       // Invalidate queries in case user navigates back
       queryClient.invalidateQueries({ queryKey: ["payment", id] });
       queryClient.invalidateQueries({ queryKey: ["order", id] });
+      queryClient.invalidateQueries({ queryKey: ["shipment-mongo", id] });
+
       // Navigate to home page
       navigate("/");
     },
@@ -239,6 +275,21 @@ const OrderDetail = () => {
           )}
           */}
           {/* [!code --] */}
+          {shipment && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Shipment Details</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <p><strong>Status:</strong> {shipment.status}</p>
+                <p><strong>Carrier:</strong> {shipment.carrier || "Not assigned"}</p>
+                <p><strong>Tracking No:</strong> {shipment.tracking_no || "Not available"}</p>
+                <p className="text-sm text-muted-foreground">
+                  Last Updated: {new Date(shipment.updated_at).toLocaleString()}
+                </p>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
     </div>

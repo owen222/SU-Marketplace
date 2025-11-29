@@ -100,11 +100,11 @@ const mergeMongoStatus = (order: NestedOrder, mongoMap?: Record<number, any>): N
 
   // build a safe shipment object (satisfies Shipment type)
   const baseShipment: Shipment = {
-    id: order.shipment?.id ?? -1, // placeholder id if none
-    order_id: order.shipment?.order_id ?? order.id,
-    carrier: order.shipment?.carrier ?? (event.carrier ?? null),
-    tracking_no: order.shipment?.tracking_no ?? (event.tracking_no ?? null),
-    status: String(event.status ?? "unknown"),
+    id: event.id,
+    order_id: Number(event.order_id),
+    carrier: event.carrier ?? null,
+    tracking_no: event.tracking_no ?? null,
+    status: event.status ?? "Unknown",
   };
 
   return {
@@ -245,9 +245,6 @@ const Orders: React.FC = () => {
           payment (
             id, order_id, amount, status
           ),
-          shipment (
-            id, order_id, carrier, tracking_no, status
-          ),
           order_item (
             id, order_id, product_id, qty, unit_price, line_total,
             product (
@@ -269,7 +266,7 @@ const Orders: React.FC = () => {
     queryFn: async () => {
       const results = await mongoService.read(
         "shipments",
-        { user_id: user.id },
+        { },
         500
       );
 
@@ -277,7 +274,7 @@ const Orders: React.FC = () => {
 
       results.forEach((event: any) => {
         const oid = Number(event.order_id);
-        if (!map[oid] || new Date(event.timestamp) > new Date(map[oid].timestamp)) {
+        if (!map[oid] || new Date(event.updated_at) > new Date(map[oid].updated_at)) {
           map[oid] = event;
         }
       });

@@ -73,6 +73,11 @@ type NestedOrder = Order & {
   order_item?: (OrderItem & {
     product?: Product;
   })[];
+
+  // Add MongoDB shipment fields
+  mongoStatus?: string;
+  mongoCarrier?: string;
+  mongoTracking?: string;
 };
 
 // Helpers
@@ -119,11 +124,12 @@ const OrderDrawer = ({ order }: { order: NestedOrder }) => (
               Status: {(order as any).mongoStatus ?? order.shipment?.status ?? "Pending"}
             </div>
             <div className="text-xs text-muted-foreground">
-              {order.shipment?.carrier
-                ? `Carrier: ${order.shipment.carrier}`
+              {((order as any).mongoCarrier ?? order.shipment?.carrier) 
+                ? `Carrier: ${(order as any).mongoCarrier ?? order.shipment?.carrier}` 
                 : "—"}
-              {order.shipment?.tracking_no
-                ? ` · TN: ${order.shipment.tracking_no}`
+
+              {((order as any).mongoTracking ?? order.shipment?.tracking_no) 
+                ? ` · TN: ${(order as any).mongoTracking ?? order.shipment?.tracking_no}` 
                 : ""}
             </div>
           </div>
@@ -211,9 +217,6 @@ const AdminOrders = () => {
           payment (
             id, order_id, amount, status
           ),
-          shipment (
-            id, order_id, carrier, tracking_no, status
-          ),
           order_item (
             id, order_id, product_id, qty, unit_price, line_total,
             product (
@@ -238,7 +241,7 @@ const AdminOrders = () => {
 
       results.forEach((event: any) => {
         const oid = Number(event.order_id);
-        if (!map[oid] || new Date(event.timestamp) > new Date(map[oid].timestamp)) {
+        if (!map[oid] || new Date(event.updated_at) > new Date(map[oid].updated_at)) {
           map[oid] = event;
         }
       });
@@ -320,12 +323,10 @@ const AdminOrders = () => {
                     // const shipmentStatus = order.shipment?.status ?? "Pending";
 
                     const mongoEvent = mongoShipments?.[order.id];
-                    const shipmentStatus =
-                      mongoEvent?.status ??
-                      order.shipment?.status ??
-                      "Pending";
-
-                    (order as any).mongoStatus = mongoEvent?.status;
+                    
+                    const shipmentStatus = mongoEvent
+                      ? mongoEvent.status
+                      : order.shipment?.status ?? "Pending";
 
                     return (
                       <TableRow key={order.id} className="hover:bg-muted/40 transition-colors">
@@ -355,7 +356,14 @@ const AdminOrders = () => {
                         <TableCell>{statusBadge(paymentStatus)}</TableCell>
                         <TableCell>{statusBadge(shipmentStatus)}</TableCell>
                         <TableCell className="text-right">
-                          <OrderDrawer order={order} />
+                          <OrderDrawer 
+                            order={{
+                              ...order,
+                              mongoStatus: mongoEvent?.status,
+                              mongoCarrier: mongoEvent?.carrier,
+                              mongoTracking: mongoEvent?.tracking_no,
+                            }} 
+                          />
                         </TableCell>
                       </TableRow>
                     );

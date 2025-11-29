@@ -7,6 +7,7 @@ import { ArrowLeft, Package, ShoppingBag, CreditCard, Truck, BarChart3, FolderTr
 import { useEffect } from "react";
 import { useAuth } from "@/auth/AuthContext";
 import { Navbar } from "@/components/Navbar";
+import { mongoService } from "@/integrations/mongo/mongoService";
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -27,7 +28,7 @@ const AdminDashboard = () => {
         supabase.from("product").select("*", { count: "exact", head: true }),
         supabase.from("order").select("*", { count: "exact", head: true }),
         supabase.from("payment").select("amount"),
-        supabase.from("shipment").select("*", { count: "exact", head: true }),
+        mongoService.read("shipments", {}, 10000)  // read all MongoDB shipments
       ]);
 
       const totalRevenue = payments.data?.reduce((sum, p) => sum + Number(p.amount), 0) || 0;
@@ -36,7 +37,7 @@ const AdminDashboard = () => {
         totalProducts: products.count || 0,
         totalOrders: orders.count || 0,
         totalRevenue,
-        totalShipments: shipments.count || 0,
+        totalShipments: shipments?.length || 0,
       };
     },
     enabled: role === "admin",

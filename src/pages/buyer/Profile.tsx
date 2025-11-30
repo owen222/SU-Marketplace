@@ -12,6 +12,10 @@ import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useAuth } from "@/auth/AuthContext";
 
+/**
+ * Address type definition
+ * Represents a delivery address stored in the database
+ */
 type Address = {
   id: number;
   user_id: string;
@@ -24,6 +28,7 @@ type Address = {
   is_default: boolean;
 };
 
+// Singapore university options for student profiles
 const SINGAPORE_UNIVERSITIES = [
   "National University of Singapore (NUS)",
   "Nanyang Technological University (NTU)",
@@ -37,6 +42,7 @@ const SINGAPORE_UNIVERSITIES = [
   "Kaplan Higher Education",
 ];
 
+// Faculty/major options for student profiles
 const FACULTY_OPTIONS = [
   "Software Engineering",
   "Computer Science",
@@ -50,19 +56,39 @@ const FACULTY_OPTIONS = [
   "Design & Media",
 ];
 
+// Academic year options
 const YEAR_OPTIONS = ["1", "2", "3", "4"];
 
+/**
+ * Normalize phone number to Singapore format (+65xxxxxxxx)
+ * Automatically adds +65 prefix if user enters 8-digit number
+ */
 const normalizePhone = (raw: string) => {
   const s = (raw || "").replace(/[^\d+]/g, "");
   if (/^\d{8}$/.test(s)) return `+65${s}`;
   return s;
 };
 
+/**
+ * Validate Singapore phone number format
+ * Accepts: 12345678 or +6512345678
+ */
 const isValidPhone = (s: string) => {
   if (!s) return true;
   return /^(\+?65?\d{8})$/.test(s);
 };
 
+/**
+ * Profile Component
+ * 
+ * Manages user profile information and delivery addresses.
+ * Features:
+ * - Profile editing (name, phone, university, faculty, year)
+ * - Multiple delivery addresses with CRUD operations
+ * - Default address management (only one can be default)
+ * - Singapore phone number validation and normalization
+ * - Protected route (redirects to login if not authenticated)
+ */
 const Profile = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -75,7 +101,7 @@ const Profile = () => {
     if (!user) navigate("/login");
   }, [user, navigate]);
 
-  // --- Profile fetch --- 
+  // Profile fetch
   const { data: profile } = useQuery({
     queryKey: ["profile", user?.id],
     enabled: !!user,
@@ -90,7 +116,7 @@ const Profile = () => {
     },
   });
 
-  // --- Addresses fetch (owner-only) ---
+  // Addresses fetch (owner-only)
   const { data: addresses = [] } = useQuery({
     queryKey: ["addresses", user?.id],
     enabled: !!user,
@@ -129,7 +155,6 @@ const Profile = () => {
   // Edit Address form state
   const [editAddress, setEditAddress] = useState<Address | null>(null);
 
-  // UPDATED: Added initialization for three new fields
   useEffect(() => {
     if (profile) {
       setProfileData({
@@ -142,7 +167,7 @@ const Profile = () => {
     }
   }, [profile]);
 
-  // --- Profile update ---
+  // Profile Update
   const updateProfile = useMutation({
     mutationFn: async () => {
       const normalized = normalizePhone(profileData.phone);
@@ -175,7 +200,7 @@ const Profile = () => {
     },
   });
 
-  // --- Address helpers ---
+  // Address Helpers
   const validateAddress = (a: typeof newAddress) => {
     if (!a.label.trim()) return "Please provide a label (e.g., Home, Office).";
     if (!a.line1.trim()) return "Address Line 1 is required.";
@@ -189,7 +214,6 @@ const Profile = () => {
       const msg = validateAddress(newAddress);
       if (msg) throw new Error(msg);
 
-      // If setting as default, first clear any other default for this user
       if (newAddress.is_default) {
         const { error: clearErr } = await supabase
           .from("address")
@@ -323,7 +347,7 @@ const Profile = () => {
         <h1 className="text-3xl font-bold mb-8">My Profile</h1>
 
         {/* My Orders link */}
-        <Card className="mb-6 cursor-pointer hover:bg-accent transition-colors" onClick={() => navigate("/orders")}>
+        <Card className="mb-6 cursor-pointer hover:bg-accent transition-colors" onClick={() => navigate("/buyer/orders")}>
           <CardContent className="p-6">
             <div className="flex items-center">
               <Package className="mr-3 h-5 w-5" />

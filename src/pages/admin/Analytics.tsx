@@ -117,18 +117,19 @@ const Analytics = () => {
         from += pageSize;
       }
 
-      const name = await supabase.from("profile").select("full_name")
-      console.log("Name: ", name);
+      // const name = await supabase.from("profile").select("full_name")
+      // console.log("Name: ", name);
 
       const [productsRes, profilesRes, payments] = await Promise.all([
         supabase.from("product").select("id", { count: "exact", head: true }),
         supabase.from("profile").select("university, faculty", { count: "exact"}),
-        supabase.from("payment").select("amount"),
+        supabase.from("payment").select("amount")
       ]);
       const orderRows: OrderRow[] = allOrders;
       console.log("OrderRow: ", orderRows);
+      // console.log("revenue:", payments.data);
       const totalRevenue = payments.data?.reduce((sum, p) => sum + Number(p.amount), 0) || 0;
-
+      // const totalRevenue = payments.data;
       // const totalRevenue = orderRows.reduce(
       //   (sum, o) => sum + (isNaN(Number(o.total_amount)) ? 0 : Number(o.total_amount)),
       //   0

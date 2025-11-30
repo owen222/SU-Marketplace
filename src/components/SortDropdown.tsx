@@ -1,4 +1,3 @@
-// src/components/SortDropdown.tsx
 import React from "react";
 
 export type SortOption =

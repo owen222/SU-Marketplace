@@ -11,8 +11,18 @@ interface ProductGridProps {
   searchQuery?: string;
   categoryId?: string | number;
   sort?: SortOption;
-  onSearchChange?: (q: string) => void;
+  onSearchChange?: (q: string) => void; // Callback to update search query from suggestions
 }
+
+/**
+ * ProductGrid Component
+ * 
+ * Displays a grid of products with intelligent search routing:
+ * - Routes text-only searches to MongoDB for fast full-text search (50-150ms)
+ * - Routes filtered/complex queries to Supabase for relational queries (200-500ms)
+ * - Falls back to Supabase if MongoDB fails
+ * - Supports sorting, category filtering, and "did you mean" suggestions
+ */
 
 export const ProductGrid = ({
   searchQuery = "",
@@ -20,14 +30,17 @@ export const ProductGrid = ({
   sort = "newest",
   onSearchChange,
 }: ProductGridProps) => {
-  const { data: products, isLoading, error } = useQuery({
-    queryKey: ["products", searchQuery, categoryId, sort],
+  const { data: products, isLoading, error } = useQuery<ProductCardModel[]>({
+    queryKey: ["products", searchQuery, categoryId, sort],  // Cache invalidates when any param changes
     queryFn: async () => {
+
       const qstr = (searchQuery || "").trim();
 
       // ==========================================
-      // ENHANCED: Use MongoDB for text-only search
+      // MongoDB for text-only search
       // ==========================================
+      // Use MongoDB when there's a search term but NO category filter
+      // MongoDB provides fastest text search with relevance scoring
       if (qstr && !categoryId) {
         console.log('[ProductGrid] Using MongoDB search for:', qstr);
         
@@ -59,7 +72,7 @@ export const ProductGrid = ({
           }
           
           console.log('[ProductGrid] MongoDB search returned:', products.length, 'products');
-          return products as ProductCardModel[];
+          return products;
         } catch (mongoError) {
           console.error('[ProductGrid] MongoDB search failed, falling back to Supabase:', mongoError);
           // Fall through to Supabase search if MongoDB fails
@@ -67,11 +80,16 @@ export const ProductGrid = ({
       }
 
       // ==========================================
-      // FALLBACK: Supabase for everything else
+      // FALLBACK: Supabase for filtered/complex queries
       // ==========================================
+      // Use Supabase when:
+      // - Category filter is applied
+      // - MongoDB is unavailable
+      // - No search term (browsing)
       console.log('[ProductGrid] Using Supabase search');
       
-      let q = supabase.from("product").select("*") as any;
+      // let q = supabase.from("product").select("*") as any;
+      let q = supabase.from("product").select("*, product_category(category_id)") as any;
 
       // Search query
       if (qstr) {
@@ -122,31 +140,33 @@ export const ProductGrid = ({
         price: Number(row.price),
         stock: Number(row.stock ?? 0),
         image_url: row.image_url ?? null,
+        category_id: row.product_category?.[0]?.category_id, // Extract first category
       })) as ProductCardModel[];
     },
   });
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
         {[...Array(8)].map((_, i) => (
-          <Skeleton key={i} className="h-[300px]" />
+          <div className="rounded-2xl border p-4" key={i}>
+            <Skeleton className="h-48 w-full mb-4" />
+            <Skeleton className="h-5 w-3/4 mb-2" />
+            <Skeleton className="h-6 w-1/3" />
+          </div>
         ))}
       </div>
     );
   }
 
-  if (error) {
-    console.error('[ProductGrid] Error loading products:', error);
-    return <div>Failed to load products.</div>;
-  }
+  if (error) return <div className="text-red-500">Failed to load products.</div>;
 
   if (!products || products.length === 0) {
     return (
-      <div className="text-center py-12">
-        <p className="text-gray-500 mb-4">No products found.</p>
+      <div className="py-10 text-center">
+        <p className="text-muted-foreground mb-2">No products found.</p>
         <DidYouMeanSuggestions
-          query={searchQuery}
+          query={searchQuery || ""}
           onPick={(v) => onSearchChange?.(v)}
           className="justify-center"
         />
@@ -155,11 +175,17 @@ export const ProductGrid = ({
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      {products.map((p) => (
-        <ProductCard key={p.id} product={p} />
-      ))}
-    </div>
+    <>
+      {/* optional: show suggestions even when results exist */}
+      {/* <DidYouMeanSuggestions query={searchQuery || ""} onPick={(v) => onSearchChange?.(v)} /> */}
+
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        {products.map((p) => (
+          <ProductCard key={p.id} product={p} />
+        ))}
+      </div>
+    </>
   );
 };
+
 

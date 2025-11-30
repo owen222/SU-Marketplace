@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ArrowLeft, CreditCard } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
-import { useEffect } from "react";
+import React, { useEffect } from "react";
 import { useAuth } from "@/auth/AuthContext";
+import { mongoService } from "@/integrations/mongo/mongoService";
 
 // Types
 type Product = {
@@ -70,7 +71,7 @@ type NestedOrder = Order & {
   shipment?: Shipment;
   address?: Address;
   order_item?: (OrderItem & {
-    product?: Product;
+    product?: Product
   })[];
 };
 
@@ -89,6 +90,27 @@ const statusBadge = (value?: string) => {
     return <Badge variant="destructive" className={base}>{value}</Badge>;
   }
   return <Badge variant="outline" className={base}>{value || "Unknown"}</Badge>;
+};
+
+const mergeMongoStatus = (order: NestedOrder, mongoMap?: Record<number, any>): NestedOrder => {
+  if (!mongoMap) return order;
+
+  const event = mongoMap[order.id];
+  if (!event) return order;
+
+  // build a safe shipment object (satisfies Shipment type)
+  const baseShipment: Shipment = {
+    id: event.id,
+    order_id: Number(event.order_id),
+    carrier: event.carrier ?? null,
+    tracking_no: event.tracking_no ?? null,
+    status: event.status ?? "Unknown",
+  };
+
+  return {
+    ...order,
+    shipment: baseShipment,
+  };
 };
 
 // Drawer
@@ -192,7 +214,7 @@ const OrderDrawer = ({ order }: { order: NestedOrder }) => {
 };
 
 // Main User Orders Page
-const Orders = () => {
+const Orders: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
 
@@ -223,9 +245,6 @@ const Orders = () => {
           payment (
             id, order_id, amount, status
           ),
-          shipment (
-            id, order_id, carrier, tracking_no, status
-          ),
           order_item (
             id, order_id, product_id, qty, unit_price, line_total,
             product (
@@ -242,13 +261,40 @@ const Orders = () => {
     enabled: !!user && !!user.id,
   });
 
+  const { data: mongoShipments } = useQuery({
+    queryKey: ["mongo-shipment-status", user?.id],
+    queryFn: async () => {
+      const results = await mongoService.read(
+        "shipments",
+        { },
+        500
+      );
+
+      const map: Record<number, any> = {};
+
+      results.forEach((event: any) => {
+        const oid = Number(event.order_id);
+        if (!map[oid] || new Date(event.updated_at) > new Date(map[oid].updated_at)) {
+          map[oid] = event;
+        }
+      });
+
+      return map;
+    },
+    enabled: !!userOrders,
+  });
+
+  const mergedOrders = userOrders?.map(order =>
+    mergeMongoStatus(order, mongoShipments)
+  ) ?? [];
+
   // Separate unpaid and paid orders
-  const unpaidOrders = userOrders?.filter(order => 
-    order.payment?.status?.toLowerCase() === "pending"
+  const unpaidOrders = mergedOrders?.filter(o => 
+    o.payment?.status?.toLowerCase() === "pending"
   ) ?? [];
   
-  const paidOrders = userOrders?.filter(order => 
-    order.payment?.status?.toLowerCase() !== "pending"
+  const paidOrders = mergedOrders?.filter(o => 
+    o.payment?.status?.toLowerCase() !== "pending"
   ) ?? [];
 
   const renderOrderRow = (order: NestedOrder, showPayButton: boolean = false) => {
@@ -395,8 +441,8 @@ const Orders = () => {
               </TableHeader>
 
               <TableBody>
-                {userOrders && userOrders.length > 0 ? (
-                  userOrders.map((order) => {
+                {mergedOrders && mergedOrders.length > 0 ? (
+                  mergedOrders.map((order) => {
                     const isPending = order.payment?.status?.toLowerCase() === "pending";
                     return renderOrderRow(order, isPending);
                   })

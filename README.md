@@ -1,6 +1,6 @@
 # INF2003-P4_47-ECommerce — SU Marketplace
 
-This repository is a React + Vite e-commerce front-end that integrates with Supabase (Postgres + Edge Functions) and MongoDB (used by Supabase Edge Functions for shipment events). This manual explains environment setup, configuration, and how to run the app locally and deploy supporting functions.
+This repository is a React + Vite e-commerce front-end that integrates with Supabase (Postgres + Edge Functions) and MongoDB (used by Supabase Edge Functions). This manual explains environment setup, configuration, and how to run the app locally and deploy supporting functions.
 
 **Contents:**
 - Project overview
@@ -8,7 +8,6 @@ This repository is a React + Vite e-commerce front-end that integrates with Supa
 - Environment variables and example `.env`
 - Running locally (frontend + functions)
 - Deploying to Supabase
-- MongoDB: auto-incrementing `id` for shipments (recommended approach)
 - Useful commands & troubleshooting
 
 **Project Overview**

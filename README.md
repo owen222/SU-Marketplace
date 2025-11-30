@@ -2,6 +2,14 @@
 
 This repository is a React + Vite e-commerce front-end that integrates with Supabase (Postgres + Edge Functions) and MongoDB (used by Supabase Edge Functions). This manual explains environment setup, configuration, and how to run the app locally and deploy supporting functions.
 
+> **IMPORTANT — Seeded Accounts**
+>
+> - Development/test user records are included in `supabase/datasets/users.csv`.
+> - Admin login (local/dev convenience):
+>   - **email:** `admin@gmail.com`
+>   - **password:** `admin123`
+>
+
 ---
 
 **Contents:**
@@ -133,13 +141,6 @@ Deploying and configuration checklist
 - Create a MongoDB instance, note the connection string (`MONGODB_URI`) and database name.
 - Add `MONGODB_URI` and `MONGODB_DB_NAME` to your deployed Supabase Functions environment via the Supabase Dashboard.
 - Deploy Edge Functions with `supabase functions deploy`.
-
-Seeded accounts
-
-- Existing user account records used for development/testing are available in the repository dataset file: `supabase/datasets/users.csv`.
-- Admin credentials (convenience account for local/dev only):
-	- **email:** `admin@gmail.com`
-	- **password:** `admin123`
 
 ---
 

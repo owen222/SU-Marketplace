@@ -1,3 +1,4 @@
+// src/pages/admin/ModerationQueue.tsx
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { mongoService } from "@/integrations/mongo/mongoService";
@@ -10,6 +11,11 @@ import { ArrowLeft, ChevronDown, ChevronsLeft, ChevronLeft, ChevronRight, Chevro
 import { useEffect, useState } from "react";
 import { useAuth } from "@/auth/AuthContext";
 
+/* -----------------------------------------------------
+ * Type Definitions
+ * Typed representations of MongoDB collections used in
+ * the moderation workflow.
+ * --------------------------------------------------- */
 type Report = {
   user_id: string;
   reason: string;
@@ -36,18 +42,29 @@ type Review = {
 const AdminModerationQueue = () => {
   const navigate = useNavigate();
   const { user, role } = useAuth();
+
+  // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(5);
-  const [detailItem, setDetailItem] = useState<ModerationQueueItem | null>(null);
 
+  // Currently selected moderation item shown in modal
+  const [detailItem, setDetailItem] = useState<ModerationQueueItem | null>(null);
+  
   useEffect(() => {
     if (!user) navigate("/login");
     else if (role !== "admin") navigate("/");
   }, [user, role, navigate]);
 
+  /**
+   * Utility: safely truncate long IDs or text fields
+   */
   const truncate = (str: string, maxLength: number) =>
     str.length > maxLength ? str.slice(0, maxLength) + "…" : str;
 
+  /**
+   * Load the review referenced by a moderation queue entry.
+   * Runs only when detailItem changes.
+   */
   const reviewQuery = useQuery<Review | null>({
     queryKey: ["reviews", detailItem?.target.id],
     queryFn: async () => {
@@ -69,6 +86,10 @@ const AdminModerationQueue = () => {
 
   const queryClient = useQueryClient();
 
+  /**
+   * Mutation: Update moderation status (open → in_review → resolved)
+   * UI immediately reflects updates via invalidation.
+   */
   const updateStatusMutation = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: string; }) => {
       return await mongoService.update(
@@ -82,6 +103,11 @@ const AdminModerationQueue = () => {
     },
   });
 
+  /**
+   * Mutation: Deem review content inappropriate.
+   * - Overwrites comment text
+   * - Marks corresponding moderation queue entry as resolved
+   */
   const updateCommentMutation = useMutation({
     mutationFn: async ({ reviewId }: { reviewId: string }) => {
       await mongoService.update(
@@ -102,6 +128,9 @@ const AdminModerationQueue = () => {
     },
   });
   
+  /**
+   * Mutation: Delete moderation queue item entirely
+   */
   const deleteItemMutation = useMutation({
     mutationFn: async (id: string) => {
       return await mongoService.delete("moderation_queue", { _id: id });
@@ -111,6 +140,9 @@ const AdminModerationQueue = () => {
     }
   });
 
+  /**
+   * Load all moderation queue items for admin review
+   */
   const { data: moderationItems, isLoading, isError, error } = useQuery<ModerationQueueItem[]>({
     queryKey: ["moderation-queue"],
     queryFn: async () => {
@@ -134,6 +166,7 @@ const AdminModerationQueue = () => {
       </div>
     );
   }
+  
   const totalItems = moderationItems?.length ?? 0;
   const totalPages = Math.ceil(totalItems / rowsPerPage);
   const paginatedItems = moderationItems?.slice(
@@ -209,7 +242,6 @@ const AdminModerationQueue = () => {
               </TableBody>
             </Table>
 
-            {/* Pagination */}
             <div className="flex items-center justify-between mt-4 text-sm">
               <div className="flex items-center gap-2">
                 <label htmlFor="rowsPerPage" className="text-muted-foreground">
@@ -303,7 +335,7 @@ const AdminModerationQueue = () => {
             </div>
           </CardContent>
         </Card>
-        {/* VIEW DETAILS MODAL */}
+        
         {detailItem && (
           <AlertDialog open={!!detailItem} onOpenChange={() => {
             setDetailItem(null);
@@ -375,7 +407,7 @@ const AdminModerationQueue = () => {
                 >
                   Deem Inappropriate
                 </Button>
-                {/* DELETE BUTTON */}
+
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <Button size="sm" variant="destructive">
@@ -383,7 +415,6 @@ const AdminModerationQueue = () => {
                     </Button>
                   </AlertDialogTrigger>
 
-                  {/* DELETE CONFIRMATION MODAL */}
                   <AlertDialogContent>
                     <AlertDialogHeader>
                       <AlertDialogTitle>Delete this review?</AlertDialogTitle>
@@ -405,7 +436,6 @@ const AdminModerationQueue = () => {
                   </AlertDialogContent>
                 </AlertDialog>
 
-                {/* CANCEL BUTTON */}
                 <AlertDialogCancel
                   onClick={() => {
                     setDetailItem(null);

@@ -1,3 +1,4 @@
+// src/pages/admin/Orders.tsx
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,7 +14,10 @@ import { useAuth } from "@/auth/AuthContext";
 import { ChevronDown, ChevronsLeft, ChevronLeft, ChevronRight, ChevronsRight } from "lucide-react";
 import { mongoService } from "@/integrations/mongo/mongoService";
 
-// Types
+/* -----------------------------------------------------
+ * Type Definitions
+ * These mirror the database structure for Supabase.
+ * --------------------------------------------------- */
 type Product = {
   id: number;
   title: string;
@@ -80,7 +84,10 @@ type NestedOrder = Order & {
   mongoTracking?: string;
 };
 
-// Helpers
+/* -----------------------------------------------------
+ * Status Badge
+ * Renders status badges with contextual styling.
+ * --------------------------------------------------- */
 const statusBadge = (value?: string) => {
   const v = (value || "unknown").toLowerCase();
   const base = "capitalize";
@@ -97,7 +104,10 @@ const statusBadge = (value?: string) => {
   return <Badge variant="outline" className={base}>{value || "Unknown"}</Badge>;
 };
 
-// Drawer
+/* -----------------------------------------------------
+ * Order Details Drawer
+ * Expands a single order information into a side sheet.
+ * --------------------------------------------------- */
 const OrderDrawer = ({ order }: { order: NestedOrder }) => (
   <Sheet>
     <SheetTrigger asChild>
@@ -185,16 +195,22 @@ const OrderDrawer = ({ order }: { order: NestedOrder }) => (
   </Sheet>
 );
 
-// Main Orders Page
+/* -----------------------------------------------------
+ * Main Admin Orders Page
+ * Fetches + paginates Supabase order data
+ * Merges MongoDB shipment events for real-time tracking
+ * --------------------------------------------------- */
 const AdminOrders = () => {
   const navigate = useNavigate();
   const { user, role } = useAuth();
+
+  // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [draftPage, setDraftPage] = useState(currentPage);
   const page = currentPage;
   const limit = rowsPerPage;
-
+  
   useEffect(() => {
     setDraftPage(currentPage);
   }, [currentPage]);
@@ -207,6 +223,9 @@ const AdminOrders = () => {
     }
   }, [user, role, navigate]);
 
+  /* -----------------------------------------------------
+   * Supabase: Fetch paginated orders with joins
+   * --------------------------------------------------- */
   const { data: adminOrders, isLoading, isError, error } = useQuery<{ data: NestedOrder[], count: number }>({
     queryKey: ["admin-orders", currentPage, rowsPerPage],
     queryFn: async (): Promise<{ data: NestedOrder[]; count: number; }> => {
@@ -243,6 +262,10 @@ const AdminOrders = () => {
     enabled: !!role && role === "admin",
   });
 
+  /* -----------------------------------------------------
+   * MongoDB: Latest shipment events
+   * grouped by order_id → newest timestamp wins
+   * --------------------------------------------------- */
   const { data: mongoShipments } = useQuery({
     queryKey: ["mongo-shipment-status"],
     queryFn: async () => {
@@ -261,14 +284,6 @@ const AdminOrders = () => {
       return map; // { orderId → latest event }
     },
   });
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p>Loading orders...</p>
-      </div>
-    );
-  }
 
   if (isError) {
     return (
@@ -333,10 +348,8 @@ const AdminOrders = () => {
                       .join(", ");
                     const more = Math.max((order.order_item?.length ?? 0) - 2, 0);
                     const paymentStatus = order.payment?.status ?? "Pending";
-                    // const shipmentStatus = order.shipment?.status ?? "Pending";
 
                     const mongoEvent = mongoShipments?.[order.id];
-                    
                     const shipmentStatus = mongoEvent
                       ? mongoEvent.status
                       : order.shipment?.status ?? "Pending";
@@ -390,6 +403,7 @@ const AdminOrders = () => {
                 )}
               </TableBody>
             </Table>
+
             <div className="flex items-center justify-between mt-4 text-sm">
               <div className="flex items-center gap-2">
                 <label htmlFor="rowsPerPage" className="text-muted-foreground">

@@ -4,7 +4,7 @@ This repository is a React + Vite e-commerce front-end that integrates with Supa
 
 > **IMPORTANT — Seeded Accounts**
 >
-> - Development/test user accounts are included in `supabase/datasets/users.csv`.
+> - Development/test user accounts are included in `src/datasets/users.csv`.
 > - Admin login (local/dev convenience):
 >   - **email:** `admin@gmail.com`
 >   - **password:** `admin123`

@@ -134,6 +134,13 @@ Deploying and configuration checklist
 - Add `MONGODB_URI` and `MONGODB_DB_NAME` to your deployed Supabase Functions environment via the Supabase Dashboard.
 - Deploy Edge Functions with `supabase functions deploy`.
 
+Seeded accounts
+
+- Existing user account records used for development/testing are available in the repository dataset file: `supabase/datasets/users.csv`.
+- Admin credentials (convenience account for local/dev only):
+	- **email:** `admin@gmail.com`
+	- **password:** `admin123`
+
 ---
 
 **Useful commands**

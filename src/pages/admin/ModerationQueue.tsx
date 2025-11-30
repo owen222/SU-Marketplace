@@ -56,13 +56,13 @@ const AdminModerationQueue = () => {
   }, [user, role, navigate]);
 
   /**
-   * Utility: safely truncate long IDs or text fields
+   * Utility: safely truncate long IDs or text fields.
    */
   const truncate = (str: string, maxLength: number) =>
     str.length > maxLength ? str.slice(0, maxLength) + "…" : str;
 
   /**
-   * Load the review referenced by a moderation queue entry.
+   * Query: Load the review referenced by a moderation queue entry.
    * Runs only when detailItem changes.
    */
   const reviewQuery = useQuery<Review | null>({
@@ -87,7 +87,7 @@ const AdminModerationQueue = () => {
   const queryClient = useQueryClient();
 
   /**
-   * Mutation: Update moderation status (open → in_review → resolved)
+   * Mutation: Update moderation status (open → in_review → resolved).
    * UI immediately reflects updates via invalidation.
    */
   const updateStatusMutation = useMutation({
@@ -105,8 +105,8 @@ const AdminModerationQueue = () => {
 
   /**
    * Mutation: Deem review content inappropriate.
-   * - Overwrites comment text
-   * - Marks corresponding moderation queue entry as resolved
+   * Overwrites comment text.
+   * Marks corresponding moderation queue entry as resolved.
    */
   const updateCommentMutation = useMutation({
     mutationFn: async ({ reviewId }: { reviewId: string }) => {
@@ -129,7 +129,7 @@ const AdminModerationQueue = () => {
   });
   
   /**
-   * Mutation: Delete moderation queue item entirely
+   * Mutation: Delete moderation queue item entirely.
    */
   const deleteItemMutation = useMutation({
     mutationFn: async (id: string) => {
@@ -141,12 +141,12 @@ const AdminModerationQueue = () => {
   });
 
   /**
-   * Load all moderation queue items for admin review
+   * Query: Load all moderation queue items for admin review.
    */
   const { data: moderationItems, isLoading, isError, error } = useQuery<ModerationQueueItem[]>({
     queryKey: ["moderation-queue"],
     queryFn: async () => {
-      return await mongoService.read("moderation_queue", {}, 100);
+      return await mongoService.read("moderation_queue", {});
     },
     enabled: !!role && role === "admin",
   });
@@ -268,7 +268,7 @@ const AdminModerationQueue = () => {
                 <span className="text-muted-foreground">
                   {totalItems === 0
                     ? "0 of 0 items"
-                    : `${(currentPage - 1) * rowsPerPage + 1}–${Math.min(
+                    : `${(currentPage - 1) * rowsPerPage + 1}-${Math.min(
                         currentPage * rowsPerPage,
                         totalItems
                       )} of ${totalItems} rows`}

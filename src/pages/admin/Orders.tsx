@@ -175,7 +175,7 @@ const OrderDrawer = ({ order }: { order: NestedOrder }) => (
                   </div>
                 </div>
                 <div className="text-sm">
-                  ${Number(it.unit_price ?? 0).toFixed(2)} × {it.qty} ={" "}
+                  ${Number(it.unit_price ?? 0).toFixed(2)} x {it.qty} ={" "}
                   <span className="font-medium">
                     ${Number(it.line_total ?? it.qty * it.unit_price).toFixed(2)}
                   </span>

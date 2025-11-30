@@ -20,6 +20,19 @@ type NavbarProps = {
   showSearch?: boolean;              // optionally hide on detail pages
 };
 
+/**
+ * Navbar Component
+ * 
+ * Main navigation bar with search functionality, user authentication controls.
+ * Supports two prop styles for backward compatibility (value/onSearch OR searchQuery/onSearchChange).
+ * Implements debounced search input (300ms delay) to reduce API calls.
+ * 
+ * Features:
+ * - Debounced search input with local state management
+ * - External value synchronization for "did you mean" suggestions
+ * - User authentication controls (login/logout)
+ * - Conditional search bar visibility
+ */
 export function Navbar({
   value,
   onSearch,
@@ -44,7 +57,8 @@ export function Navbar({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [externalValue]);
 
-  // Simple, cancellable debounce to notify parent
+  // Debounce search callback to reduce API calls
+  // Waits 300ms after user stops typing before triggering search
   useEffect(() => {
     if (!externalOnSearch) return;
     if (timerRef.current) window.clearTimeout(timerRef.current);
@@ -54,6 +68,7 @@ export function Navbar({
     };
   }, [text, externalOnSearch]);
 
+  // Handle user logout: sign out, show toast, redirect to login
   const handleLogout = () => {
     signOut();
     toast({ title: "Logged out successfully" });

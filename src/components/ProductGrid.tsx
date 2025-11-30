@@ -11,8 +11,18 @@ interface ProductGridProps {
   searchQuery?: string;
   categoryId?: string | number;
   sort?: SortOption;
-  onSearchChange?: (q: string) => void; // ← NEW
+  onSearchChange?: (q: string) => void; // Callback to update search query from suggestions
 }
+
+/**
+ * ProductGrid Component
+ * 
+ * Displays a grid of products with intelligent search routing:
+ * - Routes text-only searches to MongoDB for fast full-text search (50-150ms)
+ * - Routes filtered/complex queries to Supabase for relational queries (200-500ms)
+ * - Falls back to Supabase if MongoDB fails
+ * - Supports sorting, category filtering, and "did you mean" suggestions
+ */
 
 export const ProductGrid = ({
   searchQuery = "",
@@ -21,34 +31,16 @@ export const ProductGrid = ({
   onSearchChange,
 }: ProductGridProps) => {
   const { data: products, isLoading, error } = useQuery<ProductCardModel[]>({
-    queryKey: ["products", searchQuery, categoryId, sort],
+    queryKey: ["products", searchQuery, categoryId, sort],  // Cache invalidates when any param changes
     queryFn: async () => {
-      // let q = supabase.from("product").select("*, product_category(category_id)") as any;
-
-      // const qstr = (searchQuery || "").trim();
-      // if (qstr) q = q.or(`title.ilike.%${qstr}%,description.ilike.%${qstr}%`);
-
-      // if (categoryId !== undefined && categoryId !== null && categoryId !== "") {
-      //   const value =
-      //     typeof categoryId === "number" ? categoryId : Number.isNaN(Number(categoryId)) ? categoryId : Number(categoryId);
-      //   q = q.eq("category_id", value);
-      // }
-
-      // switch (sort) {
-      //   case "price_asc": q = q.order("price", { ascending: true }).order("created_at", { ascending: false }); break;
-      //   case "price_desc": q = q.order("price", { ascending: false }).order("created_at", { ascending: false }); break;
-      //   case "title_asc": q = q.order("title", { ascending: true }); break;
-      //   case "title_desc": q = q.order("title", { ascending: false }); break;
-      //   case "stock_desc": q = q.order("stock", { ascending: false }).order("created_at", { ascending: false }); break;
-      //   case "newest":
-      //   default: q = q.order("created_at", { ascending: false }); break;
-      // }
 
       const qstr = (searchQuery || "").trim();
 
       // ==========================================
-      // ENHANCED: Use MongoDB for text-only search
+      // MongoDB for text-only search
       // ==========================================
+      // Use MongoDB when there's a search term but NO category filter
+      // MongoDB provides fastest text search with relevance scoring
       if (qstr && !categoryId) {
         console.log('[ProductGrid] Using MongoDB search for:', qstr);
         
@@ -88,8 +80,12 @@ export const ProductGrid = ({
       }
 
       // ==========================================
-      // FALLBACK: Supabase for everything else
+      // FALLBACK: Supabase for filtered/complex queries
       // ==========================================
+      // Use Supabase when:
+      // - Category filter is applied
+      // - MongoDB is unavailable
+      // - No search term (browsing)
       console.log('[ProductGrid] Using Supabase search');
       
       // let q = supabase.from("product").select("*") as any;

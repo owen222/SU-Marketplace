@@ -2,13 +2,18 @@
 
 This repository is a React + Vite e-commerce front-end that integrates with Supabase (Postgres + Edge Functions) and MongoDB (used by Supabase Edge Functions). This manual explains environment setup, configuration, and how to run the app locally and deploy supporting functions.
 
+---
+
 **Contents:**
 - Project overview
 - Prerequisites
 - Environment variables and example `.env`
 - Running locally (frontend + functions)
 - Deploying to Supabase
-- Useful commands & troubleshooting
+- Useful commands
+- Troubleshooting
+
+---
 
 **Project Overview**
 
@@ -20,7 +25,9 @@ This repository is a React + Vite e-commerce front-end that integrates with Supa
 	- `src/integrations/mongo/mongoService.ts` — client wrappers that call Supabase Edge Functions (invoke RPC-like functions)
 	- `supabase/functions/` — Edge Functions (Deno) used to read/write MongoDB (`mongo-create`, `mongo-read`, etc.)
 
-Prerequisites
+---
+
+**Prerequisites**
 
 - Node.js (v18+ recommended)
 - npm (or pnpm/yarn) — this guide uses `npm`
@@ -28,7 +35,9 @@ Prerequisites
 - Supabase CLI (optional but recommended to run and deploy Edge Functions locally)
 - A MongoDB instance (Atlas or self-hosted) and its connection string
 
-Install required tools:
+---
+
+**Install required tools:**
 
 PowerShell example (Windows):
 
@@ -40,8 +49,9 @@ npm install -g supabase
 # Install project dependencies
 npm install
 ```
+---
 
-Environment variables
+**Environment variables**
 
 Create a `.env` file at the project root (do NOT commit it). Minimal variables used by the frontend and functions in this repo:
 
@@ -64,7 +74,9 @@ Notes:
 - The frontend expects `VITE_`-prefixed env vars because Vite statically exposes those during build.
 - Edge Functions read `MONGODB_URI` and `MONGODB_DB_NAME` via Deno.env.
 
-Running the frontend locally
+---
+
+**Running the frontend locally**
 
 1. Install dependencies (shown earlier)
 2. Create `.env` with the variables above.
@@ -76,7 +88,9 @@ npm run dev
 
 Open http://localhost:8080 (or the URL shown in the terminal).
 
-Supabase Edge Functions (local + deploy)
+---
+
+**Supabase Edge Functions (local + deploy)**
 
 This repo contains Edge Functions under `supabase/functions/`. Those functions are Deno TypeScript and use the `mongodb` driver to connect to your MongoDB instance.
 
@@ -101,7 +115,9 @@ supabase functions serve mongo-create --env .env
 
 3. From the frontend, the `mongoService` will call the function via `supabase.functions.invoke('mongo-create', ...)`.
 
-Deploy functions to Supabase:
+---
+
+**Deploy functions to Supabase:**
 
 ```powershell
 supabase functions deploy mongo-create --project-ref <your-project-ref>
@@ -118,7 +134,9 @@ Deploying and configuration checklist
 - Add `MONGODB_URI` and `MONGODB_DB_NAME` to your deployed Supabase Functions environment via the Supabase Dashboard.
 - Deploy Edge Functions with `supabase functions deploy`.
 
-Useful commands
+---
+
+**Useful commands**
 
 - Install deps: `npm install`
 - Start dev server: `npm run dev`
@@ -131,7 +149,9 @@ Useful commands
 	- `supabase functions serve --env .env`
 	- `supabase functions deploy <name> --project-ref <ref>`
 
-Troubleshooting
+---
+
+**Troubleshooting**
 
 - If frontend can't reach Supabase: verify `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are correct and present in `.env`.
 - If functions fail to connect to Mongo: verify `MONGODB_URI` and `MONGODB_DB_NAME` are set in function environment (locally and in Supabase Dashboard for deployed functions).

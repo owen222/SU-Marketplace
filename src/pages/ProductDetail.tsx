@@ -37,7 +37,7 @@ const ProductDetail = () => {
   const productId = Number(id);
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { user, role } = useAuth();
   const queryClient = useQueryClient();
   const [reviewText, setReviewText] = useState("");
   const [rating, setRating] = useState(5);
@@ -165,6 +165,15 @@ const ProductDetail = () => {
         });
         navigate("/login");
         throw new Error("User not logged in");
+      }
+
+      if (role !== 'buyer') {
+        toast({
+          title: "Only buyers can add items to cart",
+          description: "Admin accounts cannot purchase items",
+          variant: "destructive",
+        });
+        throw new Error("User is not a buyer");
       }
 
       if (!product) {
@@ -395,10 +404,16 @@ const ProductDetail = () => {
               size="lg"
               className="w-full"
               onClick={() => addToCartMutation.mutate()}
-              disabled={available === 0 || addToCartMutation.isPending}
+              disabled={available === 0 || addToCartMutation.isPending || (user && role !== 'buyer')}
             >
               <ShoppingCart className="mr-2 h-5 w-5" />
-              {addToCartMutation.isPending ? "Adding..." : "Add to Cart"}
+              {addToCartMutation.isPending 
+                ? "Adding..." 
+                : !user 
+                  ? "Add to Cart" 
+                  : role !== 'buyer' 
+                    ? "Not Available for Admins" 
+                    : "Add to Cart"}
             </Button>
           </div>
         </div>

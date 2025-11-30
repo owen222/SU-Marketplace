@@ -1,4 +1,4 @@
-# INF2003-P4_47-ECommerce — Developer User Manual
+# INF2003-P4_47-ECommerce — SU Marketplace
 
 This repository is a React + Vite e-commerce front-end that integrates with Supabase (Postgres + Edge Functions) and MongoDB (used by Supabase Edge Functions for shipment events). This manual explains environment setup, configuration, and how to run the app locally and deploy supporting functions.
 
@@ -134,6 +134,6 @@ Useful commands
 
 Troubleshooting
 
-- If frontend can't reach Supabase: verify `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are correct and present in `.env.local`.
+- If frontend can't reach Supabase: verify `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are correct and present in `.env`.
 - If functions fail to connect to Mongo: verify `MONGODB_URI` and `MONGODB_DB_NAME` are set in function environment (locally and in Supabase Dashboard for deployed functions).
 - For function logs, use the Supabase Dashboard → Edge Functions logs, or run `supabase functions serve` locally and watch the console for errors.
